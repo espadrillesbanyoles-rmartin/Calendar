@@ -1,0 +1,427 @@
+<div id="app-root"></div>
+<style>
+  #app-root, #app-root * { box-sizing: border-box; }
+  #app-root {
+    --bg: #F4F5F2;
+    --card: #FFFFFF;
+    --ink: #1C2230;
+    --ink-soft: #5B6272;
+    --line: #E4E6E0;
+    --head: #4A4F58;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 20px 22px 40px;
+    min-height: 100%;
+    font-size: 13px;
+  }
+  #app-root .mono { font-variant-numeric: tabular-nums; font-family: 'Consolas','SFMono-Regular', Menlo, monospace; }
+
+  #app-root .topbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:14px; }
+  #app-root h1 { font-size:20px; font-weight:700; margin:0; letter-spacing:-0.01em; }
+  #app-root .subtitle { color: var(--ink-soft); font-size:12px; margin-top:3px; }
+  #app-root .year-switch { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
+  #app-root .year-switch button { border:none; background:transparent; cursor:pointer; font-size:15px; color:var(--ink); padding:2px 6px; border-radius:6px; }
+  #app-root .year-switch button:hover { background: var(--bg); }
+  #app-root .year-switch .yr { font-weight:700; font-size:15px; min-width:44px; text-align:center; }
+  #app-root .add-btn { background: var(--ink); color:#fff; border:none; border-radius:9px; padding:9px 15px; font-size:13px; font-weight:600; cursor:pointer; }
+  #app-root .add-btn:hover { opacity:.88; }
+
+  #app-root .legend { display:flex; flex-wrap:wrap; gap:8px; margin: 4px 0 14px; }
+  #app-root .chip { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px 6px 8px; cursor:pointer; font-size:12px; font-weight:600; color:var(--ink-soft); user-select:none; }
+  #app-root .chip .dot { width:9px; height:9px; border-radius:50%; flex:none; }
+  #app-root .chip.off { opacity:.38; }
+  #app-root .chip.active-color { color: var(--ink); }
+
+  #app-root .gantt-wrap { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+  #app-root .gantt-scroll { overflow-x:auto; overflow-y:hidden; }
+  #app-root .gantt-inner { display:flex; flex-direction:column; width:max-content; }
+
+  #app-root .g-row { display:flex; border-bottom:1px solid var(--line); }
+  #app-root .g-row:last-child { border-bottom:none; }
+  #app-root .g-cell { flex:none; display:flex; align-items:center; padding:0 10px; font-size:12px; background:#fff; }
+  #app-root .g-cell.task { width:290px; position:sticky; left:0; z-index:3; font-weight:600; border-right:1px solid var(--line); }
+  #app-root .g-cell.inicio { width:82px; position:sticky; left:290px; z-index:3; color:var(--ink-soft); border-right:1px solid var(--line); font-size:11px; }
+  #app-root .g-cell.fin { width:82px; position:sticky; left:372px; z-index:3; color:var(--ink-soft); border-right:1px solid var(--line); font-size:11px; }
+
+  #app-root .g-timeline { position:relative; flex:none; }
+  #app-root .weekend-shade { position:absolute; inset:0; }
+
+  #app-root .head-row { background: var(--head); color:#fff; height:26px; }
+  #app-root .head-row .g-cell { background: var(--head); color:#fff; border-right-color: rgba(255,255,255,0.12); font-weight:700; }
+  #app-root .month-band, .week-band, .dow-cell {
+    position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:flex-start;
+    border-right:1px solid rgba(255,255,255,0.15); font-size:10.5px; color:#fff; padding-left:5px; overflow:hidden; white-space:nowrap;
+  }
+  #app-root .dow-cell { justify-content:center; padding-left:0; font-size:9.5px; color:#EDEEF2; }
+  #app-root .dow-cell.weekend { background: rgba(255,255,255,0.08); }
+
+  #app-root .group-row { width: max-content; }
+  #app-root .group-row .lbl { position:sticky; left:0; padding:6px 10px; font-weight:700; font-size:12.5px; display:inline-block; }
+  #app-root .group-row-inner { height:28px; display:flex; align-items:center; }
+
+  #app-root .bar { position:absolute; top:5px; bottom:5px; border-radius:5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+  #app-root .today-line { position:absolute; top:0; width:2px; background:#C23B3B; z-index:2; }
+
+  #app-root .empty-row .g-cell.task { color: var(--ink-soft); font-weight:400; font-style:italic; }
+
+  #app-root .overlay { position:fixed; inset:0; background:rgba(20,22,26,.42); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  #app-root .panel { background:#fff; border-radius:14px; width:100%; max-width:420px; max-height:86vh; overflow-y:auto; padding:20px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  #app-root .panel h2 { font-size:16px; margin:0 0 4px; }
+  #app-root .close-x { float:right; border:none; background:none; font-size:18px; cursor:pointer; color:var(--ink-soft); }
+  #app-root label { display:block; font-size:11px; font-weight:700; color:var(--ink-soft); margin:12px 0 5px; text-transform:uppercase; letter-spacing:.03em; }
+  #app-root input[type=text], #app-root input[type=date], #app-root select, #app-root textarea { width:100%; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13.5px; font-family:inherit; color:var(--ink); background:#FBFBFA; }
+  #app-root textarea { resize:vertical; min-height:50px; }
+  #app-root .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #app-root .save-btn { margin-top:16px; width:100%; background:var(--ink); color:#fff; border:none; border-radius:9px; padding:10px; font-weight:700; font-size:13.5px; cursor:pointer; }
+  #app-root .err { color:#B23A3A; font-size:12px; margin-top:8px; }
+  #app-root .footnote { color:var(--ink-soft); font-size:11.5px; margin-top:16px; line-height:1.5; }
+  #app-root .del-task { border:none; background:none; color:#B23A3A; font-size:14px; cursor:pointer; margin-left:6px; }
+</style>
+
+<script>
+(function(){
+  const COLORS = {
+    shopify_bc: '#E0703F',
+    bc: '#4C5FD5',
+    intercompany: '#D9A441',
+    data_ia: '#8B5CF6',
+    desarrollo: '#1F9E6B',
+    sistemas: '#4C7A94'
+  };
+  const AREA_ORDER = ['shopify_bc','bc','intercompany','data_ia','desarrollo','sistemas'];
+  const AREA_NAMES = {
+    shopify_bc: 'Shopify + Business Central',
+    bc: 'Business Central',
+    intercompany: 'Intercompany (cierre mensual)',
+    data_ia: 'Data Analyst & IA',
+    desarrollo: 'Desarrollo',
+    sistemas: 'Sistemas'
+  };
+  const EXTRA_PALETTE = ['#C2497A','#2F8F8F','#9C6B2F','#6B6FBF','#B0562E','#3E8E4F'];
+
+  const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const MONTHS_ES_SHORT = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const DOW_LETTERS = ['L','M','X','J','V','S','D']; // Monday-first
+
+  const COL_W = 22;
+  const ROW_H = 30;
+
+  const pad2 = n => String(n).padStart(2,'0');
+  const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  const dmy = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+  const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+  const dayDiff = (a,b) => Math.round((b-a)/86400000);
+  const lastDayOfMonth = (y,m) => new Date(y,m+1,0).getDate();
+
+  function mondayOnOrBefore(d){
+    const dow = (d.getDay()+6)%7; // Monday=0
+    return addDays(d, -dow);
+  }
+  function sundayOnOrAfter(d){
+    const dow = (d.getDay()+6)%7;
+    return addDays(d, 6-dow);
+  }
+
+  // ----- Fixed tasks generator -----
+  function fixedTasksForYear(y){
+    const tasks = [];
+    tasks.push({ id:'sbc-w', area:'shopify_bc', title:'Shopify Winter Edition – validar integración BC', fixed:true,
+      segs:[{start:new Date(y,0,15), end:new Date(y,0,31)}] });
+    tasks.push({ id:'sbc-s', area:'shopify_bc', title:'Shopify Summer Edition – validar integración BC', fixed:true,
+      segs:[{start:new Date(y,5,1), end:new Date(y,5,17)}] });
+
+    tasks.push({ id:'bc-w1', area:'bc', title:'Release Wave 1 – actualización mayor (límite 1 sep)', fixed:true,
+      segs:[{start:new Date(y,3,1), end:new Date(y,7,31)}] });
+    tasks.push({ id:'bc-w2', area:'bc', title:'Release Wave 2 – actualización mayor (límite 1 mar)', fixed:true,
+      segs:[{start:new Date(y,9,1), end:new Date(y+1,1,28)}] });
+
+    const bcMinorSegs = [];
+    for (let m=0;m<12;m++) bcMinorSegs.push({start:new Date(y,m,1), end:new Date(y,m,7)});
+    tasks.push({ id:'bc-min', area:'bc', title:'Revisión actualización acumulativa mensual', fixed:true, segs:bcMinorSegs });
+
+    const icSegs = [];
+    for (let m=-1;m<12;m++){
+      const refDate = new Date(y, m, 1); // handles negative month -> Dec of previous year
+      const ld = lastDayOfMonth(refDate.getFullYear(), refDate.getMonth());
+      const start = new Date(refDate.getFullYear(), refDate.getMonth(), ld-1);
+      const end = new Date(refDate.getFullYear(), refDate.getMonth()+1, 2);
+      icSegs.push({start, end});
+    }
+    tasks.push({ id:'ic', area:'intercompany', title:'Soporte cierre Intercompany', fixed:true, segs:icSegs });
+
+    return tasks;
+  }
+
+  let state = {
+    year: new Date().getFullYear(),
+    customTasks: [],
+    customAreaNames: {}, // id -> name
+    customAreaColors: {},
+    hidden: {},
+    loading: true,
+    modalAdd: false
+  };
+
+  async function loadStorage(){
+    try{ const r = await window.storage.get('gantt_custom_tasks_v1', true); state.customTasks = r? JSON.parse(r.value): []; }
+    catch(e){ state.customTasks = []; }
+    try{ const r = await window.storage.get('gantt_custom_areas_v1', true);
+      const arr = r? JSON.parse(r.value): [];
+      arr.forEach(a=>{ state.customAreaNames[a.id]=a.name; state.customAreaColors[a.id]=a.color; AREA_ORDER.includes(a.id)||AREA_ORDER.push(a.id); });
+    } catch(e){}
+    state.loading = false;
+    render();
+  }
+  async function saveTasks(){ try{ await window.storage.set('gantt_custom_tasks_v1', JSON.stringify(state.customTasks), true); }catch(e){console.error(e);} }
+  async function saveAreas(){
+    const arr = Object.keys(state.customAreaNames).map(id=>({id, name: state.customAreaNames[id], color: state.customAreaColors[id]}));
+    try{ await window.storage.set('gantt_custom_areas_v1', JSON.stringify(arr), true); }catch(e){console.error(e);}
+  }
+
+  function areaName(id){ return AREA_NAMES[id] || state.customAreaNames[id] || id; }
+  function areaColor(id){ return COLORS[id] || state.customAreaColors[id] || '#777'; }
+  function allAreaIds(){ return AREA_ORDER; }
+
+  function el(tag, attrs, children){
+    const node = document.createElement(tag);
+    Object.entries(attrs||{}).forEach(([k,v])=>{
+      if (k==='class') node.className=v;
+      else if (k==='style') node.setAttribute('style', v);
+      else if (k.startsWith('on') && typeof v==='function') node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    });
+    (children||[]).forEach(c=>{ if(c) node.appendChild(c); });
+    return node;
+  }
+  const txt = s => document.createTextNode(s);
+
+  function render(){
+    const root = document.getElementById('app-root');
+    root.innerHTML = '';
+    if (state.loading){ root.appendChild(el('div',{},[txt('Cargando…')])); return; }
+
+    const topbar = el('div',{class:'topbar'});
+    topbar.appendChild(el('div',{},[
+      el('h1',{},[txt('Calendario anual IT — vista Gantt')]),
+      el('div',{class:'subtitle'},[txt('Shopify + Business Central · Business Central · Soporte Intercompany · áreas ampliables')])
+    ]));
+    const controls = el('div',{style:'display:flex; gap:10px; align-items:center;'});
+    const ys = el('div',{class:'year-switch'});
+    ys.appendChild(el('button',{onclick:()=>{state.year--; render();}},[txt('◀')]));
+    ys.appendChild(el('div',{class:'yr'},[txt(String(state.year))]));
+    ys.appendChild(el('button',{onclick:()=>{state.year++; render();}},[txt('▶')]));
+    controls.appendChild(ys);
+    controls.appendChild(el('button',{class:'add-btn', onclick:()=>{state.modalAdd=true; render();}},[txt('+ Añadir hito')]));
+    topbar.appendChild(controls);
+    root.appendChild(topbar);
+
+    const legend = el('div',{class:'legend'});
+    allAreaIds().forEach(id=>{
+      const isOff = !!state.hidden[id];
+      legend.appendChild(el('div',{class:'chip'+(isOff?' off':' active-color'), onclick:()=>{state.hidden[id]=!state.hidden[id]; render();}},[
+        el('span',{class:'dot', style:`background:${areaColor(id)}`}),
+        txt(areaName(id))
+      ]));
+    });
+    root.appendChild(legend);
+
+    root.appendChild(buildGantt());
+
+    root.appendChild(el('div',{class:'footnote'},[txt(
+      'Las ventanas de Shopify Editions y de Business Central son orientativas según el calendario habitual de cada plataforma; confirma fechas exactas en las notificaciones oficiales. Los hitos añadidos manualmente se guardan de forma compartida para todo el equipo.'
+    )]));
+
+    if (state.modalAdd) root.appendChild(renderAddModal());
+  }
+
+  function buildGantt(){
+    const y = state.year;
+    const rangeStart = mondayOnOrBefore(new Date(y,0,1));
+    const rangeEnd = sundayOnOrAfter(new Date(y,11,31));
+    const totalDays = dayDiff(rangeStart, rangeEnd) + 1;
+    const timelineW = totalDays * COL_W;
+
+    const wrap = el('div',{class:'gantt-wrap'});
+    const scroll = el('div',{class:'gantt-scroll'});
+    const inner = el('div',{class:'gantt-inner'});
+
+    // ---- Header: month band ----
+    const monthRow = el('div',{class:'g-row head-row'});
+    monthRow.appendChild(el('div',{class:'g-cell task'},[txt('TAREA')]));
+    monthRow.appendChild(el('div',{class:'g-cell inicio'},[txt('INICIO')]));
+    monthRow.appendChild(el('div',{class:'g-cell fin'},[txt('FIN')]));
+    const monthTimeline = el('div',{class:'g-timeline', style:`width:${timelineW}px; height:26px;`});
+    { let i=0; while(i<totalDays){ const d=addDays(rangeStart,i); const mIdx=d.getMonth(); const yy=d.getFullYear();
+        let count=0; while(i+count<totalDays){ const dd=addDays(rangeStart,i+count); if(dd.getMonth()!==mIdx||dd.getFullYear()!==yy) break; count++; }
+        monthTimeline.appendChild(el('div',{class:'month-band', style:`left:${i*COL_W}px; width:${count*COL_W}px;`},[txt(`${MONTHS_ES[mIdx]} ${yy}`)]));
+        i+=count; } }
+    monthRow.appendChild(monthTimeline);
+    inner.appendChild(monthRow);
+
+    // ---- Header: week band ----
+    const weekRow = el('div',{class:'g-row head-row'});
+    weekRow.appendChild(el('div',{class:'g-cell task'},[]));
+    weekRow.appendChild(el('div',{class:'g-cell inicio'},[]));
+    weekRow.appendChild(el('div',{class:'g-cell fin'},[]));
+    const weekTimeline = el('div',{class:'g-timeline', style:`width:${timelineW}px; height:22px;`});
+    { let i=0; while(i<totalDays){ const count = Math.min(7, totalDays-i); const d=addDays(rangeStart,i);
+        weekTimeline.appendChild(el('div',{class:'week-band', style:`left:${i*COL_W}px; width:${count*COL_W}px;`},[txt(`${d.getDate()} ${MONTHS_ES_SHORT[d.getMonth()]}`)]));
+        i+=7; } }
+    weekRow.appendChild(weekTimeline);
+    inner.appendChild(weekRow);
+
+    // ---- Header: day-of-week letters ----
+    const dowRow = el('div',{class:'g-row head-row'});
+    dowRow.appendChild(el('div',{class:'g-cell task'},[]));
+    dowRow.appendChild(el('div',{class:'g-cell inicio'},[]));
+    dowRow.appendChild(el('div',{class:'g-cell fin'},[]));
+    const dowTimeline = el('div',{class:'g-timeline', style:`width:${timelineW}px; height:18px;`});
+    for (let i=0;i<totalDays;i++){
+      const dow = i%7;
+      dowTimeline.appendChild(el('div',{class:'dow-cell'+((dow===5||dow===6)?' weekend':''), style:`left:${i*COL_W}px; width:${COL_W}px;`},[txt(DOW_LETTERS[dow])]));
+    }
+    dowRow.appendChild(dowTimeline);
+    inner.appendChild(dowRow);
+
+    // ---- Body rows grouped by area ----
+    const fixed = fixedTasksForYear(y);
+    allAreaIds().forEach(areaId=>{
+      if (state.hidden[areaId]) return;
+      const groupTasks = fixed.filter(t=>t.area===areaId)
+        .concat(state.customTasks.filter(t=>t.area===areaId).map(t=>({...t, segs:[{start:new Date(t.start), end:new Date(t.end)}]})));
+
+      const groupRow = el('div',{class:'group-row', style:`width:${372+timelineW}px; background:${hexToTint(areaColor(areaId))};`});
+      const gInner = el('div',{class:'group-row-inner'});
+      gInner.appendChild(el('span',{class:'lbl', style:`color:${darken(areaColor(areaId))};`},[txt(areaName(areaId))]));
+      groupRow.appendChild(gInner);
+      inner.appendChild(groupRow);
+
+      if (groupTasks.length===0){
+        const row = el('div',{class:'g-row empty-row'});
+        row.appendChild(el('div',{class:'g-cell task'},[txt('Sin hitos todavía — añade uno con "+ Añadir hito"')]));
+        row.appendChild(el('div',{class:'g-cell inicio'},[]));
+        row.appendChild(el('div',{class:'g-cell fin'},[]));
+        row.appendChild(el('div',{class:'g-timeline', style:`width:${timelineW}px; height:${ROW_H}px;`}));
+        inner.appendChild(row);
+        return;
+      }
+
+      groupTasks.forEach(t=>{
+        const row = el('div',{class:'g-row'});
+        const first = t.segs[0], last = t.segs[t.segs.length-1];
+        const taskCell = el('div',{class:'g-cell task'},[txt(t.title)]);
+        if (!t.fixed){
+          taskCell.appendChild(el('button',{class:'del-task', title:'Eliminar', onclick: async ()=>{
+            state.customTasks = state.customTasks.filter(x=>x.id!==t.id);
+            await saveTasks();
+            render();
+          }},[txt('✕')]));
+        }
+        row.appendChild(taskCell);
+        row.appendChild(el('div',{class:'g-cell inicio mono'},[txt(t.segs.length>1?'Mensual':isoToDMY(first.start))]));
+        row.appendChild(el('div',{class:'g-cell fin mono'},[txt(t.segs.length>1?'Recurrente':isoToDMY(last.end))]));
+
+        const tl = el('div',{class:'g-timeline', style:`width:${timelineW}px; height:${ROW_H}px;`});
+        const shade = el('div',{class:'weekend-shade', style:weekendGradient()});
+        tl.appendChild(shade);
+        t.segs.forEach(seg=>{
+          const sIdx = Math.max(0, dayDiff(rangeStart, seg.start));
+          const eIdx = Math.min(totalDays-1, dayDiff(rangeStart, seg.end));
+          if (eIdx < 0 || sIdx >= totalDays) return;
+          const left = sIdx*COL_W, width = Math.max(COL_W-4,(eIdx-sIdx+1)*COL_W-4);
+          const bar = el('div',{class:'bar', title:`${t.title}: ${isoToDMY(seg.start)} → ${isoToDMY(seg.end)}`,
+            style:`left:${left+2}px; width:${width}px; background:${areaColor(areaId)};`});
+          tl.appendChild(bar);
+        });
+        row.appendChild(tl);
+        inner.appendChild(row);
+      });
+    });
+
+    scroll.appendChild(inner);
+    wrap.appendChild(scroll);
+    return wrap;
+  }
+
+  function isoToDMY(d){ return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`; }
+
+  function weekendGradient(){
+    const week = COL_W*7, workW = COL_W*5;
+    return `background-image: repeating-linear-gradient(90deg, transparent 0px, transparent ${workW}px, #EFEFEA ${workW}px, #EFEFEA ${week}px); position:absolute; inset:0;`;
+  }
+  function hexToTint(hex){
+    const c = hex.replace('#','');
+    const r = parseInt(c.substring(0,2),16), g=parseInt(c.substring(2,4),16), b=parseInt(c.substring(4,6),16);
+    return `rgba(${r},${g},${b},0.12)`;
+  }
+  function darken(hex){ return hex; }
+
+  function renderAddModal(){
+    const overlay = el('div',{class:'overlay', onclick:(e)=>{ if(e.target===e.currentTarget){state.modalAdd=false; render();} }});
+    const panel = el('div',{class:'panel'});
+    panel.appendChild(el('button',{class:'close-x', onclick:()=>{state.modalAdd=false; render();}},[txt('✕')]));
+    panel.appendChild(el('h2',{},[txt('Añadir hito')]));
+    panel.appendChild(el('div',{class:'subtitle'},[txt('Se guardará compartido para todo el equipo que use este calendario.')]));
+
+    const form = el('div',{});
+    form.appendChild(el('label',{},[txt('Título')]));
+    const titleInput = el('input',{type:'text', placeholder:'Ej. Migración conector X'});
+    form.appendChild(titleInput);
+
+    form.appendChild(el('label',{},[txt('Área')]));
+    const select = el('select',{});
+    allAreaIds().forEach(id=> select.appendChild(el('option',{value:id},[txt(areaName(id))])) );
+    select.appendChild(el('option',{value:'__new__'},[txt('+ Nueva área…')]));
+    form.appendChild(select);
+    const newAreaWrap = el('div',{style:'display:none; margin-top:8px;'});
+    const newAreaInput = el('input',{type:'text', placeholder:'Nombre de la nueva área'});
+    newAreaWrap.appendChild(newAreaInput);
+    form.appendChild(newAreaWrap);
+    select.addEventListener('change', ()=>{ newAreaWrap.style.display = select.value==='__new__'?'block':'none'; });
+
+    form.appendChild(el('label',{},[txt('Fechas')]));
+    const row2 = el('div',{class:'row2'});
+    const startInput = el('input',{type:'date'});
+    const endInput = el('input',{type:'date'});
+    row2.appendChild(startInput); row2.appendChild(endInput);
+    form.appendChild(row2);
+
+    form.appendChild(el('label',{},[txt('Notas (opcional)')]));
+    const notesInput = el('textarea',{placeholder:'Detalles, responsable, enlaces…'});
+    form.appendChild(notesInput);
+
+    const errBox = el('div',{class:'err'});
+    form.appendChild(errBox);
+
+    const saveBtn = el('button',{class:'save-btn', onclick: async ()=>{
+      const title = titleInput.value.trim();
+      const start = startInput.value;
+      const end = endInput.value || start;
+      if (!title || !start){ errBox.textContent='Indica al menos un título y una fecha de inicio.'; return; }
+      let areaId = select.value;
+      if (areaId==='__new__'){
+        const name = newAreaInput.value.trim();
+        if (!name){ errBox.textContent='Indica el nombre de la nueva área.'; return; }
+        const used = allAreaIds().map(areaColor);
+        const color = EXTRA_PALETTE.find(c=>!used.includes(c)) || '#777777';
+        areaId = 'area_'+Date.now();
+        state.customAreaNames[areaId]=name; state.customAreaColors[areaId]=color;
+        AREA_ORDER.push(areaId);
+        await saveAreas();
+      }
+      state.customTasks.push({ id:'t_'+Date.now(), area:areaId, title, start, end: end<start?start:end, notes: notesInput.value.trim() });
+      await saveTasks();
+      state.modalAdd=false;
+      render();
+    }},[txt('Guardar hito')]);
+    form.appendChild(saveBtn);
+
+    panel.appendChild(form);
+    overlay.appendChild(panel);
+    return overlay;
+  }
+
+  loadStorage();
+})();
+</script>
