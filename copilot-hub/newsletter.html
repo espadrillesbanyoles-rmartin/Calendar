@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newsletter · Copilot Hub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="in">
+      <a class="brand" href="index.html#/"><span class="logo">✨</span> Copilot Hub</a>
+      <nav class="nav">
+        <a href="index.html#/">Blog</a>
+        <a href="index.html#/prompts">Biblioteca de prompts</a>
+        <a href="newsletter.html" class="on">Newsletter</a>
+      </nav>
+      <div class="user" id="user"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 style="margin:0 0 6px;letter-spacing:-.02em">Generador de newsletter</h1>
+    <p style="color:var(--ink-soft);margin:0 0 20px">Elige la edición, revisa el contenido y pulsa <b>Copiar para Outlook</b>: se pega con formato en un correo nuevo. Cada edición incluye el artículo destacado, el prompt de la semana y un tip para cada área.</p>
+
+    <div class="nl-layout">
+      <div class="panel">
+        <label for="ed">Edición</label>
+        <select id="ed"></select>
+
+        <label for="intro">Introducción</label>
+        <textarea id="intro"></textarea>
+
+        <label>Áreas incluidas</label>
+        <div class="checks" id="depts"></div>
+
+        <label for="base">URL del blog</label>
+        <input type="text" id="base" placeholder="https://copilot.tuempresa.com">
+
+        <label for="sender">Firma</label>
+        <input type="text" id="sender" placeholder="Equipo Digital">
+
+        <div class="actions">
+          <button class="btn" id="copyHtml">📋 Copiar para Outlook</button>
+          <button class="btn ghost" id="copySubject">✉️ Copiar asunto</button>
+          <button class="btn ghost" id="download">⬇️ Descargar .html</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="subject"><b>Asunto:</b><span id="subj"></span></div>
+        <div class="preview-frame"><div id="preview"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">📅 Calendario editorial</div>
+    <table class="cal" id="cal"></table>
+  </main>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/newsletter.js"></script>
+</body>
+</html>
