@@ -11,7 +11,8 @@
    ========================================================================= */
 
 window.COPILOT_DATA = (function () {
-  const P = (t, app, save, text) => ['prompt', { t, app, save, text: text.trim() }];
+  /* origin (opcional): URL de la fuente en la que se inspira el prompt. Solo la ven los administradores. */
+  const P = (t, app, save, text, origin) => ['prompt', { t, app, save, text: text.trim(), origin }];
 
   const DEPTS = {
     config:      { name: 'Configuración',        color: '#4A4F58', icon: '⚙️' },

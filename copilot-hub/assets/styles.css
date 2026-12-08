@@ -365,3 +365,7 @@ table.cal th { background: var(--navy); }
 /* Itinerario Business Central */
 .bc-track { background: #EAF6F7; border-radius: 20px; padding: 18px 18px 6px; margin: 8px 0 22px; }
 .bc-track .level-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* Datos visibles solo para administradores (p. ej. origen de un prompt) */
+.admin-only { display: none; }
+body.is-admin .admin-only { display: block; }

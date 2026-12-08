@@ -53,6 +53,7 @@
         <button class="copy" data-copy="${esc(id)}">Copiar</button>
       </div>
       <pre>${highlight(p.text)}</pre>
+      ${p.origin ? `<div class="src admin-only">🔒 Origen (solo admin): <a href="${esc(p.origin)}" target="_blank" rel="noopener">${esc(p.origin.replace(/^https?:\/\/(www\.)?/, ''))}</a></div>` : ''}
       ${withSource && p.post ? `<div class="src">De: <a href="#/post/${p.post.id}">${esc(p.post.title)}</a></div>` : ''}
     </div>`;
   }
@@ -91,10 +92,12 @@
       if (clientPrincipal) {
         const roles = clientPrincipal.userRoles || [];
         const isAdmin = roles.includes('admin'), isTraining = isAdmin || roles.includes('formacion');
+        document.body.classList.toggle('is-admin', isAdmin);
         el.innerHTML = `${isTraining ? '<a href="/formacion.html">🎓 Formación</a>' : ''}${isAdmin ? '<a href="/newsletter.html">✉️ Newsletter</a><a href="/admin.html">📈 Admin</a>' : ''}<span>👤 ${esc(clientPrincipal.userDetails)}</span><a href="/.auth/logout?post_logout_redirect_uri=/">Salir</a>`;
       }
     } catch (e) {
       // Fuera de Azure (local / vista previa): enlace al panel con datos de ejemplo
+      document.body.classList.add('is-admin');
       el.innerHTML = '<a href="formacion.html">🎓 Formación (demo)</a><a href="newsletter.html">✉️ Newsletter (demo)</a><a href="admin.html">📈 Admin (demo)</a>';
     }
   }
