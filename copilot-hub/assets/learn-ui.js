@@ -35,7 +35,7 @@
       <section class="learn-hero">
         <div>
           <h1>Aprende Copilot paso a paso</h1>
-          <p>Mini-rutas de 40-60 minutos que combinan recursos oficiales de <b>Microsoft Learn</b>, artículos del blog y prácticas con tus propias tareas. Completa todas las rutas de un nivel para subir al siguiente.</p>
+          <p>Rutas cortas que combinan recursos oficiales de <b>Microsoft Learn</b>, artículos del blog y prácticas con tus propias tareas. Completa todas las rutas de un nivel para subir al siguiente.</p>
           <p class="small muted">${PR.mode === 'api' ? '🔒 Tu progreso se guarda con tu usuario corporativo y lo ve el equipo de Formación de RRHH.' : '💾 Vista previa: tu progreso se guarda solo en este navegador.'}</p>
         </div>
         <div class="me">

@@ -82,7 +82,7 @@ window.COPILOT_ONBOARDING = (function () {
     { id: 'erp', phase: 'semana1', minutes: 30, audience: { bc: true }, title: 'Acceso al ERP',
       why: 'El ERP es el sistema de referencia para pedidos, stock, facturación y contabilidad.',
       steps: ['Comprueba con IT que tienes el usuario y los permisos de tu puesto.', 'Configura tu Área de trabajo y tus listas favoritas.', 'Pide a tu responsable los procedimientos de tu área.', 'Pregunta qué funciones de Copilot están activas en el ERP.'], erp: true },
-    { id: 'bc-esencial', phase: 'semana1', minutes: 180, audience: { bc: true }, title: 'Business Central esencial: muévete con soltura', route: 'bc-esencial',
+    { id: 'bc-esencial', phase: 'semana1', minutes: 230, audience: { bc: true }, title: 'Business Central esencial: muévete con soltura', route: 'bc-esencial',
       why: 'Saber buscar, filtrar y guardar vistas evita errores y te ahorra muchos clics cada día.',
       steps: ['Haz la ruta "Business Central esencial" en Aprende (incluye la ruta oficial de Microsoft Learn).', 'Guarda tus vistas y favoritos de las listas que más usas.', 'Apunta las dudas para la revisión con tu responsable.'] },
     { id: 'bc-permisos', phase: 'semana1', minutes: 10, audience: { bc: true }, title: 'Business Central: revisa tu perfil y permisos',
