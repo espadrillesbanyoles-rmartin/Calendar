@@ -68,6 +68,19 @@
   });
 
   // Usuario autenticado (Azure Static Web Apps expone /.auth/me)
+  /* Enlaces a otras apps internas. El Onboarding IT es ahora una app aparte:
+     pon aquí su URL y aparecerá en el menú y en el inicio (vacío = oculto). */
+  const LINKS = {
+    onboarding: ''   // p. ej. 'https://onboarding.empresa.com'
+  };
+  function applyLinks() {
+    document.querySelectorAll('[data-ext]').forEach(a => {
+      const u = LINKS[a.dataset.ext];
+      if (u) { a.href = u; a.hidden = false; } else a.remove();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', applyLinks);
+
   async function loadUser() {
     const el = document.getElementById('user');
     if (!el) return;
@@ -87,5 +100,5 @@
   }
   document.addEventListener('DOMContentLoaded', loadUser);
 
-  window.HUB = { D, esc, highlight, fmtDate, ALL_PROMPTS, toast, copyText, promptHTML };
+  window.HUB = { D, esc, highlight, fmtDate, ALL_PROMPTS, toast, copyText, promptHTML, LINKS, applyLinks };
 })();

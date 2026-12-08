@@ -12,7 +12,7 @@ Objetivo: que el portal sea siempre una herramienta **fiable y al día** sobre C
    - adoption.microsoft.com (materiales de adopción y formación por rol).
 2. **Filtrar**: solo lo que afecta a usuarios de oficina o a directores, o lo que cambia licencias y límites. Lo puramente técnico va a IT, no al portal.
 3. **Añadir a `assets/news.js`** cada novedad con: estado (disponible / en despliegue / vista previa / cambio), a quién afecta (rol o área), *qué significa para ti*, *qué hacer* y la fuente. Actualiza `reviewed`.
-4. **Revisar el contenido afectado**: busca en `data.js`, `learning.js` y `onboarding.js` nombres de funciones o menús que hayan cambiado (p. ej. *Notebooks → Workspaces* en noviembre de 2026). Corrige y actualiza `REVIEWED` en `data.js`.
+4. **Revisar el contenido afectado**: busca en `data.js` y `learning.js` nombres de funciones o menús que hayan cambiado (p. ej. *Notebooks → Workspaces* en noviembre de 2026). Corrige y actualiza `REVIEWED` en `data.js`.
 5. **Enlaces**: revisa el resultado del workflow mensual *Comprobar enlaces* en GitHub Actions y corrige los rotos (sobre todo los de Microsoft Learn, que cambian de URL).
 6. **Newsletter**: planifica las ediciones del mes siguiente en `EDITIONS` y asegúrate de que la novedad más relevante sale en la próxima edición.
 

@@ -105,8 +105,8 @@ window.COPILOT_NEWS = {
       id: 'onboarding-admin', date: '2026-12-01', status: 'preview', product: 'Administración',
       title: 'Onboarding de Copilot guiado desde el centro de administración',
       summary: 'IT dispondrá de un onboarding de Copilot dirigido desde el centro de administración de Microsoft 365: en Frontier desde diciembre y para todos desde enero de 2027. También llega el agente "Insights" para medir la adopción de agentes.',
-      impact: 'Complementa el onboarding de este portal: IT podrá guiar la activación técnica y Formación la práctica.',
-      action: 'IT: revisar en enero y alinear con el plan de onboarding del portal.',
+      impact: 'Complementa la app de onboarding IT y este portal: IT podrá guiar la activación técnica y Formación la práctica.',
+      action: 'IT: revisar en enero y alinear con el plan de la app de onboarding.',
       who: ['it', 'digital'],
       source: 'https://www.aguidetocloud.com/blog/microsoft-365-copilot-november-2026-updates/'
     }

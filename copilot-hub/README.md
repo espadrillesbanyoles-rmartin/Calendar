@@ -1,12 +1,12 @@
-# Campus Digital · Portal de formación interna (onboarding IT + Copilot)
+# Campus Digital · Portal de formación interna (Copilot y Business Central)
 
 Sitio estático (HTML + JS, sin dependencias ni build) con API de Azure Functions, desplegado como **Azure Static Web App**.
 
-- **Onboarding IT** (`#/onboarding`): plan por fases (Día 1, Semana 1, Primer mes) adaptado al **área** y al **rol** (staff / director de área). 12 tareas comunes + específicas: directores 19 en Finanzas, por ejemplo. Cada persona marca su avance.
+- **Onboarding IT**: ya no forma parte de este portal; es una app aparte. Pon su URL en `LINKS.onboarding` de `assets/common.js` y aparecerá en el menú y en el inicio (vacío = oculto). El código anterior está en el historial de git (commit `ac7e79a`, `assets/onboarding.js` y `assets/onboarding-ui.js`).
 - **Aprende** (`#/aprende`): itinerario de Copilot en 4 niveles (Explorador, Práctico, Avanzado, Champion) con 13 mini-rutas que combinan **Microsoft Learn**, artículos del blog, prácticas con prompts y mini-tests. El nivel se calcula solo; hay una ruta exclusiva para directores.
 - **Novedades** (`#/novedades`): cambios de Copilot y Microsoft 365 con estado, a quién afectan, qué significan y qué hacer, con fuente. Filtro "Para mí" por rol y área, aviso de nuevas y bloque en la newsletter. Se actualiza cada mes según [MANTENIMIENTO.md](MANTENIMIENTO.md).
 - **Valoración de rutas**: al completar una ruta, la persona la puntúa (1-5), estima el ahorro semanal y deja un comentario. Alimenta el panel de Formación (modelo Kirkpatrick).
-- **Panel de Formación** (`formacion.html`, roles `formacion` y `admin`): avance de cada persona en onboarding e itinerario, nivel, distribución por niveles y áreas, rutas, personas que necesitan seguimiento, expedientes de Learn y CSV.
+- **Panel de Formación** (`formacion.html`, roles `formacion` y `admin`): avance de cada persona en el itinerario de Copilot y de Business Central, nivel, distribución por niveles y áreas, rutas, personas que necesitan seguimiento, expedientes de Learn y CSV.
 
 - **Blog** (`index.html`): 21 artículos — ruta de configuración, productividad transversal (Outlook, Teams) y 2 artículos por área: RRHH, Legal, Finanzas, Comercial, Operaciones, Marketing y Digital.
 - **Biblioteca de prompts** (`#/prompts`): ~95 prompts listos para copiar, filtrables por área. Lo que va entre `[corchetes]` lo rellena cada usuario.
@@ -28,9 +28,8 @@ copilot-hub/
 └── assets/
     ├── data.js                 ← TODO el contenido: artículos, prompts y ediciones
     ├── news.js                 ← Novedades de Copilot y Microsoft 365 (revisión mensual)
-    ├── onboarding.js           ← Onboarding IT: CONFIG (enlaces internos) y tareas por área/rol
     ├── learning.js             ← Itinerario: niveles, rutas y recursos de Microsoft Learn
-    ├── progress.js  learn-ui.js  onboarding-ui.js  formacion.js
+    ├── progress.js  learn-ui.js  formacion.js
     ├── track.js                Registro de visitas, tiempo activo y copias
     ├── admin.js  admin.css     Panel de uso
     ├── common.js  app.js  newsletter.js  styles.css
@@ -57,12 +56,6 @@ Haz push a `main` y el workflow lo publica en 1-2 minutos.
 3. (Opcional) **Dominios personalizados** → p. ej. `copilot.tuempresa.com`.
 4. En el generador de newsletter, pon esa URL en "URL del blog" para que los enlaces del correo apunten bien.
 
-## Onboarding IT: configuración
-
-Edita `assets/onboarding.js`:
-- `CONFIG`: portal de soporte IT, correo y teléfono, intranet, **sitio de SharePoint de cada área** y nombre del ERP. Si un enlace queda vacío, la tarea indica "pide el enlace a IT".
-- `TASKS`: tareas por fase. `audience: { roles: ['director'], depts: ['finanzas'] }` limita una tarea a un rol y/o área. Las tareas con `route` o `level` se marcan solas al completar la ruta o el nivel en Aprende.
-
 ## Itinerario y Microsoft Learn
 
 Edita `assets/learning.js` (niveles, rutas y pasos). Los enlaces de Learn no llevan idioma: Microsoft redirige al del usuario.
@@ -75,7 +68,7 @@ Edita `assets/learning.js` (niveles, rutas y pasos). Los enlaces de Learn no lle
 2. Puede pegar en *Mi perfil* el **enlace de su expediente de Learn** (Learn › Perfil › Expediente › Compartir vínculo), que Formación ve en su panel para verificar.
 3. Si necesitáis asignaciones y registros oficiales de cursos, valorad **Viva Learning** (con Microsoft Learn y vuestro LMS como proveedores); este portal puede convivir con él.
 
-**Itinerario de Business Central** (`track: 'bc'` en `assets/learning.js`): onboarding en el ERP, Copilot en Business Central y rutas por área (Finanzas, Comercial, Operaciones) más Excel/Teams. Tiene su propio progreso y no afecta al nivel de Copilot. Lo ve quien marca "¿Usas Business Central? Sí" en su perfil; si no lo indica, por defecto Finanzas, Operaciones y Comercial. Incluye tareas de onboarding IT específicas, el área "Business Central" del blog y una columna en el panel de Formación. Pide a IT que revise en Business Central la página *Funciones de Copilot y agentes* y la disponibilidad por país e idioma antes de lanzar la ruta.
+**Itinerario de Business Central** (`track: 'bc'` en `assets/learning.js`): onboarding en el ERP, Copilot en Business Central y rutas por área (Finanzas, Comercial, Operaciones) más Excel/Teams. Tiene su propio progreso y no afecta al nivel de Copilot. Lo ve quien marca "¿Usas Business Central? Sí" en su perfil; si no lo indica, por defecto Finanzas, Operaciones y Comercial. Incluye el área "Business Central" del blog y una columna en el panel de Formación. Pide a IT que revise en Business Central la página *Funciones de Copilot y agentes* y la disponibilidad por país e idioma antes de lanzar la ruta.
 
 **Roles**: asigna `formacion` a las personas de Formación/RRHH (Static Web App → Administración de roles → Invitar). `admin` también ve el panel de Formación.
 

@@ -52,17 +52,15 @@
   }
 
   function portalHTML() {
-    const PR = window.HUB_PROGRESS, LRN = window.COPILOT_LEARNING, ONB = window.COPILOT_ONBOARDING;
+    const PR = window.HUB_PROGRESS, LRN = window.COPILOT_LEARNING;
     const prof = PR ? PR.profile : {}, done = PR ? PR.done : {};
-    const onbPct = ONB ? ONB.pct(done, prof) : 0;
     const lvl = LRN ? LRN.levelOf(done, prof) : 0, L = LRN ? LRN.LEVELS[lvl] : { name: '', icon: '' };
     const learnPct = LRN ? LRN.totalPct(done, prof) : 0;
     const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     const nextPost = D.POSTS.filter(p => p.date >= iso).sort((a, b) => a.date < b.date ? -1 : 1)[0];
     const pb = (p, c) => `<div class="pbar"><div style="width:${Math.round(p * 100)}%;background:${c}"></div></div>`;
     let nextStep;
-    if (!prof.dept || !prof.role) nextStep = { t: 'Indica tu área y tu rol', h: '#/onboarding', d: 'Así adaptamos tu onboarding y tu itinerario.' };
-    else if (onbPct < 1) nextStep = { t: 'Continúa tu onboarding IT', h: '#/onboarding', d: `Llevas un ${Math.round(onbPct * 100)}% completado.` };
+    if (!prof.dept || !prof.role) nextStep = { t: 'Indica tu área y tu rol', h: '#/aprende', d: 'En "Mi perfil" de Aprende: así adaptamos tu itinerario.' };
     else if (lvl < 4) { const r = LRN.routesFor(prof).find(x => !LRN.routeDone(x, done)); nextStep = { t: 'Siguiente ruta: ' + r.title, h: '#/ruta/' + r.id, d: r.summary }; }
     else nextStep = { t: 'Comparte un prompt en la newsletter', h: '#/prompts', d: 'Ya eres Champion: ayuda a tu equipo.' };
     const shapes = ['c-navy q-tl', 'c-sun circle', 'c-mint half-b', 'c-coral circle', 'c-sky sq', 'c-navy ring', 'c-lilac half-r', 'c-mint q-br', 'c-sun sq'];
@@ -70,10 +68,10 @@
         <div class="hero-text">
           <span class="kicker">Formación interna · Campus Digital</span>
           <h1>Aprende a trabajar mejor con la tecnología, <span>paso a paso</span>.</h1>
-          <p>Tu onboarding IT adaptado a tu área y rol, un itinerario de Microsoft 365 Copilot con recursos de Microsoft Learn, y tips y prompts para ahorrar tiempo cada semana.</p>
+          <p>Un itinerario de Microsoft 365 Copilot adaptado a tu área y rol, con recursos de Microsoft Learn, formación en Business Central, y tips y prompts para ahorrar tiempo cada semana.</p>
           <div class="hero-cta"><a class="btn" href="${nextStep.h}">${esc(nextStep.t)} →</a><span class="small muted">${esc(nextStep.d)}</span></div>
           <div class="stats">
-            <div class="stat"><b>${Math.round(onbPct * 100)}%</b><span>tu onboarding</span></div>
+            <div class="stat"><b>${Math.round(learnPct * 100)}%</b><span>tu itinerario</span></div>
             <div class="stat"><b>${lvl}<small>/4</small></b><span>nivel · ${esc(L.name)}</span></div>
             <div class="stat"><b>${ALL_PROMPTS.length}</b><span>prompts listos</span></div>
           </div>
@@ -81,7 +79,7 @@
         <div class="blocks" aria-hidden="true">${shapes.map(c => `<i class="${c}"></i>`).join('')}</div>
       </section>
       <div class="portal">
-        <a class="tile" href="#/onboarding"><span class="ico c-sky"><i class="circle"></i></span><b>Onboarding IT</b><span>Cuentas, seguridad, Outlook, Teams, OneDrive y herramientas de tu área. Plan por rol.</span>${pb(onbPct, 'var(--sky)')}</a>
+        ${HUB.LINKS.onboarding ? `<a class="tile" href="${HUB.LINKS.onboarding}" target="_blank" rel="noopener"><span class="ico c-sky"><i class="circle"></i></span><b>Onboarding IT ↗</b><span>Cuentas, seguridad y herramientas de tu puesto, en la app de onboarding.</span></a>` : ''}
         <a class="tile" href="#/aprende"><span class="ico c-mint"><i class="q-tl"></i></span><b>Aprende Copilot</b><span>${LRN ? LRN.routesFor(prof).length : ''} mini-rutas en 4 niveles con Microsoft Learn, prácticas y tests.</span>${pb(learnPct, 'var(--mint)')}</a>
         ${LRN && LRN.usesBC(prof) ? (() => { const bp = LRN.totalPct(done, prof, 'bc'); return `<a class="tile" href="#/aprende" data-scroll="bc"><span class="ico c-sky"><i class="sq"></i></span><b>Business Central</b><span>${LRN.routesFor(prof, 'bc').length} rutas: onboarding en el ERP y Copilot en Business Central.</span>${pb(bp, '#0E7C86')}</a>`; })() : ''}
         <a class="tile" href="#/novedades"><span class="ico c-lilac"><i class="half-r"></i></span><b>Novedades${window.NEWS_UI && window.NEWS_UI.unseenCount() ? ` <span class="st prog">${window.NEWS_UI.unseenCount()} nuevas</span>` : ''}</b><span>Cambios de Copilot y Microsoft 365 explicados para tu rol.</span></a>
@@ -267,10 +265,9 @@
       (n.dataset.r === 'blog' && (a === '' || a === 'dept' || a === 'post')) || (n.dataset.r === 'aprende' && a === 'ruta') || n.dataset.r === a));
     if (a !== 'post') document.title = 'Campus Digital · Formación interna';
     if (window.LEARN_UI && a !== 'aprende' && a !== 'ruta') window.LEARN_UI.clear();
-    if (window.ONB_UI && a !== 'onboarding') window.ONB_UI.clear();
     if (window.NEWS_UI && a !== 'novedades') window.NEWS_UI.clear();
     if (a === 'novedades') return window.NEWS_UI.render(view);
-    if (a === 'onboarding') return window.ONB_UI.render(view);
+    if (a === 'onboarding' && HUB.LINKS.onboarding) { location.href = HUB.LINKS.onboarding; return; }
     if (a === 'aprende') return window.LEARN_UI.renderLearn(view);
     if (a === 'ruta') return window.LEARN_UI.renderRoute(view, b);
     if (a === 'calendario') return renderCalendar();

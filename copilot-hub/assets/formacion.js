@@ -1,7 +1,8 @@
-/* Panel de Formación (roles formacion/admin): avance por persona en onboarding IT e itinerario Copilot */
+/* Panel de Formación (roles formacion/admin): avance por persona en el itinerario de Copilot y de Business Central */
 (function () {
   const { D, esc } = window.HUB;
-  const LRN = window.COPILOT_LEARNING, ONB = window.COPILOT_ONBOARDING;
+  const LRN = window.COPILOT_LEARNING;
+  const ROLES = { staff: { name: 'Staff', icon: '👤' }, director: { name: 'Director/a de área', icon: '⭐' } };
   const $ = id => document.getElementById(id);
   const AREAS = ['rrhh', 'legal', 'finanzas', 'comercial', 'operaciones', 'marketing', 'digital'];
   const store = {
@@ -18,7 +19,7 @@
   const bar = (p, c) => `<div class="pbar" style="min-width:70px"><div style="width:${Math.round(p * 100)}%;background:${c || '#2E8B57'}"></div></div>`;
   const lvlBadge = n => `<span class="lvl" style="--c:${LRN.LEVELS[n].color};font-size:12px;padding:3px 9px">${LRN.LEVELS[n].icon} ${n} · ${esc(LRN.LEVELS[n].name)}</span>`;
   const deptName = d => D.DEPTS[d] ? D.DEPTS[d].name : (d === 'otro' ? 'Otra' : 'Sin indicar');
-  const roleName = r => ONB.ROLES[r] ? ONB.ROLES[r].icon + ' ' + ONB.ROLES[r].name : '—';
+  const roleName = r => ROLES[r] ? ROLES[r].icon + ' ' + ROLES[r].name : '—';
 
   function parseExpected() {
     return ($('expected').value || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
@@ -36,7 +37,6 @@
       name: x && x.name ? x.name : u.user,
       level: LRN.levelOf(u.done, prof),
       learn: LRN.totalPct(u.done, prof),
-      onb: ONB.pct(u.done, prof),
       bcUser: LRN.usesBC(prof),
       bcPct: LRN.usesBC(prof) ? LRN.totalPct(u.done, prof, 'bc') : -1,
       routesDone: routes.filter(r => LRN.routeDone(r, u.done)).length,
@@ -74,13 +74,11 @@
 
     // KPIs
     const avgLvl = users.reduce((t, u) => t + u.level, 0) / n;
-    const onbDone = users.filter(u => u.onb === 1).length;
     const lvl2 = users.filter(u => u.level >= 2).length;
     const inactive = users.filter(u => now - u.last > 14 * DAY).length;
     const notStarted = expected.filter(x => !all.find(u => u.user === x.email) && (!fd || (x.area || '').toLowerCase().startsWith(deptName(fd).toLowerCase().slice(0, 4)))).length;
     $('kpis').innerHTML = [
       ['Participantes', users.length, expected.length ? `${notStarted} de la plantilla objetivo sin empezar` : 'con algún avance'],
-      ['Onboarding IT completado', `${onbDone}`, `${pct(users.length ? onbDone / users.length : 0)} · medio ${pct(users.reduce((t, u) => t + u.onb, 0) / n)}`],
       ['Nivel medio Copilot', avgLvl.toFixed(1).replace('.', ','), `${lvl2} con nivel 2 o más`],
       (() => { const b = users.filter(u => u.bcUser); return ['Business Central', b.length ? pct(b.reduce((t, u) => t + u.bcPct, 0) / b.length) : '—', `${b.length} usuarios de BC · ${b.filter(u => u.bcPct === 1).length} con el itinerario completo`]; })(),
       ['Itinerario medio', pct(users.reduce((t, u) => t + u.learn, 0) / n), 'pasos completados'],
@@ -101,9 +99,9 @@
       const us = all.filter(u => (u.dept || '') === a); if (!us.length) return '';
       const m = k => us.reduce((t, u) => t + u[k], 0) / us.length;
       return `<tr><td>${a && D.DEPTS[a] ? D.DEPTS[a].icon + ' ' : ''}${esc(deptName(a))}</td><td class="num">${us.length}</td><td class="num">${us.filter(u => u.role === 'director').length}</td>
-        <td class="num">${m('level').toFixed(1).replace('.', ',')}</td><td>${bar(m('onb'), '#2F6F8F')}</td><td>${bar(m('learn'))}</td></tr>`;
+        <td class="num">${m('level').toFixed(1).replace('.', ',')}</td><td>${bar(m('learn'))}</td></tr>`;
     }).join('');
-    $('areas').innerHTML = `<thead><tr><th>Área</th><th class="num">Personas</th><th class="num">Directores</th><th class="num">Nivel medio</th><th>Onboarding</th><th>Itinerario</th></tr></thead><tbody>${areaRows || '<tr><td colspan="6" class="muted">Sin datos.</td></tr>'}</tbody>`;
+    $('areas').innerHTML = `<thead><tr><th>Área</th><th class="num">Personas</th><th class="num">Directores</th><th class="num">Nivel medio</th><th>Itinerario</th></tr></thead><tbody>${areaRows || '<tr><td colspan="5" class="muted">Sin datos.</td></tr>'}</tbody>`;
 
     // Evidencias de Microsoft Learn
     const evs = users.flatMap(u => Object.entries(u.evidence || {}).map(([key, e]) => ({ u, key, e })))
@@ -124,15 +122,15 @@
     const [k, dir] = state.sort;
     const rows = users.slice().sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * dir);
     const th = (key, label, num) => `<th class="${num ? 'num' : ''}" data-sort="${key}">${label}${k === key ? (dir < 0 ? ' ↓' : ' ↑') : ''}</th>`;
-    $('people').innerHTML = `<thead><tr>${th('name', 'Persona')}${th('dept', 'Área')}${th('role', 'Rol')}${th('onb', 'Onboarding IT', 1)}${th('level', 'Nivel', 1)}${th('learn', 'Itinerario', 1)}${th('bcPct', 'Business Central', 1)}${th('last', 'Último avance', 1)}<th>Learn</th></tr></thead>
+    $('people').innerHTML = `<thead><tr>${th('name', 'Persona')}${th('dept', 'Área')}${th('role', 'Rol')}${th('level', 'Nivel', 1)}${th('learn', 'Itinerario', 1)}${th('bcPct', 'Business Central', 1)}${th('last', 'Último avance', 1)}<th>Learn</th></tr></thead>
       <tbody>${rows.map(u => `<tr class="click ${state.sel === u.user ? 'sel' : ''}" data-user="${esc(u.user)}">
         <td>${esc(u.name)}${u.name !== u.user ? `<br><span class="muted small">${esc(u.user)}</span>` : ''}</td>
         <td>${esc(deptName(u.dept))}</td><td class="small" style="white-space:nowrap">${u.role === 'director' ? '⭐ Director' : u.role === 'staff' ? '👤 Staff' : '—'}</td>
-        <td class="num">${pct(u.onb)}${bar(u.onb, '#2F6F8F')}</td><td class="num">${lvlBadge(u.level)}</td>
+        <td class="num">${lvlBadge(u.level)}</td>
         <td class="num">${pct(u.learn)} <span class="muted small">(${u.routesDone}/${u.routesTotal})</span></td>
         <td class="num">${u.bcUser ? pct(u.bcPct) + bar(u.bcPct, '#0E7C86') : '<span class="muted small">No usa</span>'}</td>
         <td class="num">${when(u.last)}</td>
-        <td>${u.transcript ? `<a href="${esc(u.transcript)}" target="_blank" rel="noopener" title="Expediente de Microsoft Learn">🎓 Ver</a>` : '<span class="muted small">—</span>'}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Sin datos.</td></tr>'}</tbody>`;
+        <td>${u.transcript ? `<a href="${esc(u.transcript)}" target="_blank" rel="noopener" title="Expediente de Microsoft Learn">🎓 Ver</a>` : '<span class="muted small">—</span>'}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">Sin datos.</td></tr>'}</tbody>`;
 
     renderDetail(all);
 
@@ -156,7 +154,7 @@
       return `<div class="recent"><div><span>${'★'.repeat(c.f.rating)}</span><span><b>${esc(r ? r.title : c.rid)}</b> · ${esc(c.u.name)}<br>${esc(c.f.comment)}</span></div></div>`; }).join('') || '<p class="muted">Todavía no hay comentarios.</p>';
 
     // Seguimiento
-    const follow = users.filter(u => now - u.last > 14 * DAY && u.level < 2).map(u => ({ u, why: `Sin avances desde ${when(u.last)} · onboarding ${pct(u.onb)} · nivel ${u.level}` }));
+    const follow = users.filter(u => now - u.last > 14 * DAY && u.level < 2).map(u => ({ u, why: `Sin avances desde ${when(u.last)} · itinerario ${pct(u.learn)} · nivel ${u.level}` }));
     const missing = expected.filter(x => !all.find(u => u.user === x.email));
     $('follow').innerHTML = (follow.map(f => `<div class="recent"><div><b>${esc(f.u.name)}</b><span class="small muted">${esc(deptName(f.u.dept))} · ${f.why}</span></div></div>`).join('') +
       missing.map(x => `<div class="recent"><div><b>${esc(x.name || x.email)}</b><span class="small muted">${esc(x.area || '')} · No ha empezado</span></div></div>`).join('')) || '<p class="muted">Nadie necesita seguimiento ahora mismo. 🎉</p>';
@@ -166,28 +164,23 @@
     const u = all.find(x => x.user === state.sel);
     if (!u) { $('detail').innerHTML = '<h2>Itinerario individual</h2><p class="muted">Selecciona una persona.</p>'; return; }
     const prof = { dept: u.dept, role: u.role, bc: u.bc };
-    const plan = ONB.planFor(prof);
     $('detail').innerHTML = `<h2>${esc(u.name)}</h2>
       <p class="muted small" style="margin:-6px 0 10px">${esc(u.user)} · ${esc(deptName(u.dept))} · ${roleName(u.role)} · desde ${when(u.first)}</p>
       <div style="margin-bottom:10px">${lvlBadge(u.level)} ${u.transcript ? `<a class="btn sm ghost" href="${esc(u.transcript)}" target="_blank" rel="noopener">🎓 Expediente de Microsoft Learn ↗</a>` : '<span class="small muted">Sin expediente de Learn compartido</span>'}</div>
-      <h4 style="margin:12px 0 4px;font-size:13px">Onboarding IT · ${pct(u.onb)}</h4>
-      ${ONB.PHASES.map(ph => { const it = plan.filter(t => t.phase === ph.id); const ok = it.filter(t => ONB.isDone(t, u.done, prof)).length;
-        return `<div class="hbar" style="grid-template-columns:90px minmax(0,1fr) 50px"><span>${esc(ph.name)}</span><div class="track"><div class="fill" style="width:${it.length ? ok / it.length * 100 : 0}%;background:#2F6F8F"></div></div><span class="v">${ok}/${it.length}</span></div>`; }).join('')}
       <h4 style="margin:12px 0 4px;font-size:13px">Itinerario Copilot · ${pct(u.learn)}</h4>
       ${LRN.routesFor(prof).map(r => { const p = LRN.routePct(r, u.done);
         const end = LRN.routeDone(r, u.done) ? Math.max(...r.steps.map(s => u.done[r.id + ':' + s.id])) : 0;
         return `<div class="hbar" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 80px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.title)}">${LRN.LEVELS[r.level].icon} ${esc(r.title)}</span><div class="track"><div class="fill" style="width:${p * 100}%;background:${LRN.LEVELS[r.level].color}"></div></div><span class="v">${end ? when(end) : pct(p)}</span></div>`; }).join('')}
       ${u.bcUser ? `<h4 style="margin:12px 0 4px;font-size:13px">🧾 Business Central · ${pct(u.bcPct)}</h4>${LRN.routesFor(prof, 'bc').map(r => { const p = LRN.routePct(r, u.done);
         return `<div class="hbar" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 80px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.title)}">${esc(r.title)}</span><div class="track"><div class="fill" style="width:${p * 100}%;background:#0E7C86"></div></div><span class="v">${pct(p)}</span></div>`; }).join('')}` : ''}
-      ${Object.keys(u.evidence || {}).length ? `<h4 style="margin:12px 0 4px;font-size:13px">Evidencias de Microsoft Learn</h4><ul class="small" style="margin:0;padding-left:18px">${Object.entries(u.evidence).map(([key, e]) => { const { st } = stepInfo(key); const [lab, cls] = EVST[e.status] || EVST.pending; return `<li>${esc(st ? st.title : key)} · <span class="st ${cls}">${lab}</span></li>`; }).join('')}</ul>` : ''}
-      ${plan.filter(t => !ONB.isDone(t, u.done, prof)).length ? `<details style="margin-top:10px"><summary class="small" style="cursor:pointer">Tareas de onboarding pendientes</summary><ul class="small">${plan.filter(t => !ONB.isDone(t, u.done, prof)).map(t => `<li>${esc(t.title)}</li>`).join('')}</ul></details>` : ''}`;
+      ${Object.keys(u.evidence || {}).length ? `<h4 style="margin:12px 0 4px;font-size:13px">Evidencias de Microsoft Learn</h4><ul class="small" style="margin:0;padding-left:18px">${Object.entries(u.evidence).map(([key, e]) => { const { st } = stepInfo(key); const [lab, cls] = EVST[e.status] || EVST.pending; return `<li>${esc(st ? st.title : key)} · <span class="st ${cls}">${lab}</span></li>`; }).join('')}</ul>` : ''}`;
   }
 
   function csv() {
     const expected = parseExpected();
     const q = v => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [['usuario', 'nombre', 'area', 'rol', 'onboarding_pct', 'nivel', 'nivel_nombre', 'itinerario_pct', 'rutas_completadas', 'rutas_total', 'ultimo_avance', 'expediente_learn', 'valoracion_media', 'ahorro_min_semana', 'usa_bc', 'bc_pct'].join(';')];
-    state.users.map(u => enrich(u, expected)).forEach(u => lines.push([u.user, u.name, deptName(u.dept), u.role, Math.round(u.onb * 100), u.level, LRN.LEVELS[u.level].name,
+    const lines = [['usuario', 'nombre', 'area', 'rol', 'nivel', 'nivel_nombre', 'itinerario_pct', 'rutas_completadas', 'rutas_total', 'ultimo_avance', 'expediente_learn', 'valoracion_media', 'ahorro_min_semana', 'usa_bc', 'bc_pct'].join(';')];
+    state.users.map(u => enrich(u, expected)).forEach(u => lines.push([u.user, u.name, deptName(u.dept), u.role, u.level, LRN.LEVELS[u.level].name,
       Math.round(u.learn * 100), u.routesDone, u.routesTotal, u.last ? new Date(u.last).toISOString().slice(0, 10) : '', u.transcript || '',
       (() => { const f = Object.values(u.feedback || {}); return f.length ? (f.reduce((t, x) => t + x.rating, 0) / f.length).toFixed(1) : ''; })(),
       Object.values(u.feedback || {}).reduce((m, f) => Math.max(m, f.minutes || 0), 0), u.bcUser ? 'si' : 'no', u.bcUser ? Math.round(u.bcPct * 100) : ''].map(q).join(';')));
@@ -208,7 +201,6 @@
       const skill = rnd() * (role === 'director' ? 1.1 : 0.9);
       const lastAgo = Math.floor(rnd() * (skill < 0.25 ? 40 : 12)) * DAY;
       let t = now - lastAgo - 30 * DAY;
-      ONB.planFor(prof).forEach(task => { if (!task.route && !task.level && rnd() < Math.min(1, skill * 1.6)) done[ONB.key(task)] = (t += rnd() * DAY); });
       LRN.routesFor(prof).forEach((r, ri) => r.steps.forEach((s, si) => { if ((ri + si / 10) / LRN.routesFor(prof).length < skill) done[r.id + ':' + s.id] = (t += rnd() * DAY); }));
       const bcSkill = rnd() * 1.2; LRN.routesFor(prof, 'bc').forEach((r, ri, a) => r.steps.forEach((s, si) => { if ((ri + si / 10) / a.length < bcSkill) done[r.id + ':' + s.id] = (t += rnd() * DAY); }));
       Object.keys(done).forEach(k => { if (done[k] > now - lastAgo) done[k] = now - lastAgo - rnd() * DAY; });

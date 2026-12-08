@@ -34,7 +34,7 @@
           <p class="muted" style="margin:4px 0 0">Qué ha cambiado, a quién afecta y qué tienes que hacer. Revisado el <b>${fmtDate(N.reviewed)}</b> por el equipo de Formación y Digital.</p></div>
       </div>
       <div class="chips" style="margin:14px 0">${chip('mine', 'Para mí')}${chip('all', 'Todas')}${Object.entries(STATUS).map(([k, s]) => chip(k, s.label, s.color)).join('')}</div>
-      ${filter === 'mine' && !(PR && PR.profile.role) ? '<div class="callout warn small">Indica tu área y rol en <a href="#/onboarding">Onboarding IT</a> para ver solo lo que te afecta.</div>' : ''}
+      ${filter === 'mine' && !(PR && PR.profile.role) ? '<div class="callout warn small">Indica tu área y rol en <a href="#/aprende" data-goprofile>Mi perfil</a> para ver solo lo que te afecta.</div>' : ''}
       <div class="news">${items.map(i => {
         const st = STATUS[i.status], isNew = i.date > seenAtOpen;
         return `<article class="news-item" style="--c:${st.color}">
