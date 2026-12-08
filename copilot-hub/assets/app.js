@@ -38,14 +38,14 @@
     const totalPrompts = ALL_PROMPTS.length;
     view.innerHTML = `
       ${!dept ? portalHTML() : ''}
-      <div class="section-title">📰 Blog · tips y prompts de Copilot</div>
+      <h2 class="sec-h">Blog: tips y prompts de Copilot</h2>
       <div class="toolbar">
         <div class="chips">${chips('', dept)}</div>
         <input class="search" id="q" placeholder="Buscar: Excel, contratos, actas…" value="${esc(state.q)}">
       </div>
-      ${setup.length ? `<div class="section-title">⚙️ Ruta de configuración — empieza por estos</div>
+      ${setup.length ? `<h3 class="sec-h3">Empieza por la configuración</h3>
         <div class="grid">${setup.sort((a, b) => a.date < b.date ? -1 : 1).map(card).join('')}</div>
-        <div class="section-title">Todos los artículos</div>` : ''}
+        <h3 class="sec-h3">Todos los artículos</h3>` : ''}
       ${posts.length ? `<div class="grid">${posts.filter(p => !setup.includes(p)).map(card).join('')}</div>`
         : '<div class="empty">No hay artículos que coincidan con la búsqueda.</div>'}`;
     bindSearch(() => renderHome(dept));
@@ -65,25 +65,27 @@
     else if (onbPct < 1) nextStep = { t: 'Continúa tu onboarding IT', h: '#/onboarding', d: `Llevas un ${Math.round(onbPct * 100)}% completado.` };
     else if (lvl < 4) { const r = LRN.routesFor(prof).find(x => !LRN.routeDone(x, done)); nextStep = { t: 'Siguiente ruta: ' + r.title, h: '#/ruta/' + r.id, d: r.summary }; }
     else nextStep = { t: 'Comparte un prompt en la newsletter', h: '#/prompts', d: 'Ya eres Champion: ayuda a tu equipo.' };
-    return `<section class="hero">
-        <div>
-          <h1>Campus Digital: formación interna para trabajar mejor con la tecnología</h1>
-          <p>Tu onboarding IT adaptado a tu área y rol, un itinerario de Microsoft 365 Copilot por niveles con recursos de Microsoft Learn, y tips y prompts para ahorrar tiempo cada semana.</p>
-          <a class="btn" href="${nextStep.h}">👉 ${esc(nextStep.t)}</a>
-          <p class="small muted" style="margin-top:8px">${esc(nextStep.d)}</p>
+    const shapes = ['c-navy q-tl', 'c-sun circle', 'c-mint half-b', 'c-coral circle', 'c-sky sq', 'c-navy ring', 'c-lilac half-r', 'c-mint q-br', 'c-sun sq'];
+    return `<section class="hero campus-hero">
+        <div class="hero-text">
+          <span class="kicker">Formación interna · Campus Digital</span>
+          <h1>Aprende a trabajar mejor con la tecnología, <span>paso a paso</span>.</h1>
+          <p>Tu onboarding IT adaptado a tu área y rol, un itinerario de Microsoft 365 Copilot con recursos de Microsoft Learn, y tips y prompts para ahorrar tiempo cada semana.</p>
+          <div class="hero-cta"><a class="btn" href="${nextStep.h}">${esc(nextStep.t)} →</a><span class="small muted">${esc(nextStep.d)}</span></div>
+          <div class="stats">
+            <div class="stat"><b>${Math.round(onbPct * 100)}%</b><span>tu onboarding</span></div>
+            <div class="stat"><b>${lvl}<small>/4</small></b><span>nivel · ${esc(L.name)}</span></div>
+            <div class="stat"><b>${ALL_PROMPTS.length}</b><span>prompts listos</span></div>
+          </div>
         </div>
-        <div class="stats">
-          <div class="stat"><b>${Math.round(onbPct * 100)}%</b><span>tu onboarding</span></div>
-          <div class="stat"><b>${L.icon}</b><span>Nivel ${lvl} · ${esc(L.name)}</span></div>
-          <div class="stat"><b>${ALL_PROMPTS.length}</b><span>prompts listos</span></div>
-        </div>
+        <div class="blocks" aria-hidden="true">${shapes.map(c => `<i class="${c}"></i>`).join('')}</div>
       </section>
       <div class="portal">
-        <a class="tile" style="--c:#2F6F8F" href="#/onboarding"><b>🧭 Onboarding IT</b><span>Cuentas, seguridad, Outlook, Teams, OneDrive y herramientas de tu área. Plan por rol.</span>${pb(onbPct, '#2F6F8F')}</a>
-        <a class="tile" style="--c:#2E8B57" href="#/aprende"><b>🎓 Aprende Copilot</b><span>${LRN ? LRN.routesFor(prof).length : ''} mini-rutas en 4 niveles con Microsoft Learn, prácticas y tests.</span>${pb(learnPct, '#2E8B57')}</a>
-        <a class="tile" style="--c:#E0703F" href="#/prompts"><b>💬 Biblioteca de prompts</b><span>${ALL_PROMPTS.length} prompts por área para tareas repetitivas.</span></a>
-        <a class="tile" style="--c:#6B4FA0" href="#/novedades"><b>🆕 Novedades${window.NEWS_UI && window.NEWS_UI.unseenCount() ? ` <span class="st prog">${window.NEWS_UI.unseenCount()} nuevas</span>` : ''}</b><span>Cambios de Copilot y Microsoft 365 explicados para tu rol. Revisado ${window.COPILOT_NEWS ? fmtDate(window.COPILOT_NEWS.reviewed) : ''}.</span></a>
-        <a class="tile" style="--c:#C2497A" href="#/calendario"><b>📅 Calendario</b><span>${nextPost ? 'Próximo: ' + esc(nextPost.title) : 'Publicaciones y ediciones de la newsletter.'}</span></a>
+        <a class="tile" href="#/onboarding"><span class="ico c-sky"><i class="circle"></i></span><b>Onboarding IT</b><span>Cuentas, seguridad, Outlook, Teams, OneDrive y herramientas de tu área. Plan por rol.</span>${pb(onbPct, 'var(--sky)')}</a>
+        <a class="tile" href="#/aprende"><span class="ico c-mint"><i class="q-tl"></i></span><b>Aprende Copilot</b><span>${LRN ? LRN.routesFor(prof).length : ''} mini-rutas en 4 niveles con Microsoft Learn, prácticas y tests.</span>${pb(learnPct, 'var(--mint)')}</a>
+        <a class="tile" href="#/novedades"><span class="ico c-lilac"><i class="half-r"></i></span><b>Novedades${window.NEWS_UI && window.NEWS_UI.unseenCount() ? ` <span class="st prog">${window.NEWS_UI.unseenCount()} nuevas</span>` : ''}</b><span>Cambios de Copilot y Microsoft 365 explicados para tu rol.</span></a>
+        <a class="tile" href="#/prompts"><span class="ico c-coral"><i class="sq"></i></span><b>Biblioteca de prompts</b><span>${ALL_PROMPTS.length} prompts por área para tareas repetitivas.</span></a>
+        <a class="tile" href="#/calendario"><span class="ico c-sun"><i class="ring"></i></span><b>Calendario</b><span>${nextPost ? 'Próximo: ' + esc(nextPost.title) : 'Publicaciones y ediciones de la newsletter.'}</span></a>
       </div>`;
   }
 

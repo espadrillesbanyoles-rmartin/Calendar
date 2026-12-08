@@ -80,9 +80,9 @@
 <body style="margin:0;padding:0;background:#E9EAE6;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9EAE6;"><tr><td align="center" style="padding:0;">
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:100%;background:#FFFFFF;border-radius:10px;overflow:hidden;">
-  <tr><td style="background:#1C2230;padding:22px 32px;">
+  <tr><td style="background:#1E2A78;padding:22px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="${F}font-size:20px;font-weight:700;color:#FFFFFF;">✨ Copilot Hub</td>
+      <td style="${F}font-size:20px;font-weight:700;color:#FFFFFF;">Campus Digital <span style="color:#FFB81C">●</span></td>
       <td align="right" style="${F}font-size:12px;color:#C9CDD6;">Newsletter nº ${e.n}<br>${fmtDate(e.date)}</td>
     </tr></table>
   </td></tr>
@@ -97,7 +97,7 @@
         <div style="${F}font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${fd.color};">📌 Artículo destacado · ${esc(fd.name)} · ${featured.minutes} min</div>
         <div style="${F}font-size:19px;font-weight:700;color:#1C2230;margin:6px 0 8px;">${esc(featured.title)}</div>
         <div style="${F}font-size:14px;line-height:1.55;color:#5B6272;margin-bottom:16px;">${esc(featured.summary)}</div>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#1C2230;border-radius:8px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#1E2A78;border-radius:999px;">
           <a href="${esc(postUrl(featured.id))}" style="display:inline-block;padding:11px 20px;${F}font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">Leer el artículo →</a>
         </td></tr></table>
       </td></tr>
