@@ -37,19 +37,8 @@
     const setup = !dept && !state.q ? D.POSTS.filter(p => p.dept === 'config') : [];
     const totalPrompts = ALL_PROMPTS.length;
     view.innerHTML = `
-      ${!dept ? `<section class="hero">
-        <div>
-          <h1>Copilot para dirección: tips, configuración y prompts que ahorran tiempo</h1>
-          <p>Un artículo práctico cada semana para RRHH, Legal, Finanzas, Comercial, Operaciones, Marketing y Digital. Desde dejar Copilot bien configurado hasta automatizar las tareas repetitivas de cada área.</p>
-          <a class="btn" href="#/post/primeros-pasos">🚀 Empieza por aquí</a>
-          <a class="btn ghost" href="#/prompts">Biblioteca de prompts</a>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>${D.POSTS.length}</b><span>artículos</span></div>
-          <div class="stat"><b>${totalPrompts}</b><span>prompts listos</span></div>
-          <div class="stat"><b>${Object.keys(D.DEPTS).length - 2}</b><span>áreas</span></div>
-        </div>
-      </section>` : ''}
+      ${!dept ? portalHTML() : ''}
+      <div class="section-title">📰 Blog · tips y prompts de Copilot</div>
       <div class="toolbar">
         <div class="chips">${chips('', dept)}</div>
         <input class="search" id="q" placeholder="Buscar: Excel, contratos, actas…" value="${esc(state.q)}">
@@ -60,6 +49,41 @@
       ${posts.length ? `<div class="grid">${posts.filter(p => !setup.includes(p)).map(card).join('')}</div>`
         : '<div class="empty">No hay artículos que coincidan con la búsqueda.</div>'}`;
     bindSearch(() => renderHome(dept));
+  }
+
+  function portalHTML() {
+    const PR = window.HUB_PROGRESS, LRN = window.COPILOT_LEARNING, ONB = window.COPILOT_ONBOARDING;
+    const prof = PR ? PR.profile : {}, done = PR ? PR.done : {};
+    const onbPct = ONB ? ONB.pct(done, prof) : 0;
+    const lvl = LRN ? LRN.levelOf(done, prof) : 0, L = LRN ? LRN.LEVELS[lvl] : { name: '', icon: '' };
+    const learnPct = LRN ? LRN.totalPct(done, prof) : 0;
+    const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const nextPost = D.POSTS.filter(p => p.date >= iso).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    const pb = (p, c) => `<div class="pbar"><div style="width:${Math.round(p * 100)}%;background:${c}"></div></div>`;
+    let nextStep;
+    if (!prof.dept || !prof.role) nextStep = { t: 'Indica tu área y tu rol', h: '#/onboarding', d: 'Así adaptamos tu onboarding y tu itinerario.' };
+    else if (onbPct < 1) nextStep = { t: 'Continúa tu onboarding IT', h: '#/onboarding', d: `Llevas un ${Math.round(onbPct * 100)}% completado.` };
+    else if (lvl < 4) { const r = LRN.routesFor(prof).find(x => !LRN.routeDone(x, done)); nextStep = { t: 'Siguiente ruta: ' + r.title, h: '#/ruta/' + r.id, d: r.summary }; }
+    else nextStep = { t: 'Comparte un prompt en la newsletter', h: '#/prompts', d: 'Ya eres Champion: ayuda a tu equipo.' };
+    return `<section class="hero">
+        <div>
+          <h1>Campus Digital: formación interna para trabajar mejor con la tecnología</h1>
+          <p>Tu onboarding IT adaptado a tu área y rol, un itinerario de Microsoft 365 Copilot por niveles con recursos de Microsoft Learn, y tips y prompts para ahorrar tiempo cada semana.</p>
+          <a class="btn" href="${nextStep.h}">👉 ${esc(nextStep.t)}</a>
+          <p class="small muted" style="margin-top:8px">${esc(nextStep.d)}</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>${Math.round(onbPct * 100)}%</b><span>tu onboarding</span></div>
+          <div class="stat"><b>${L.icon}</b><span>Nivel ${lvl} · ${esc(L.name)}</span></div>
+          <div class="stat"><b>${ALL_PROMPTS.length}</b><span>prompts listos</span></div>
+        </div>
+      </section>
+      <div class="portal">
+        <a class="tile" style="--c:#2F6F8F" href="#/onboarding"><b>🧭 Onboarding IT</b><span>Cuentas, seguridad, Outlook, Teams, OneDrive y herramientas de tu área. Plan por rol.</span>${pb(onbPct, '#2F6F8F')}</a>
+        <a class="tile" style="--c:#2E8B57" href="#/aprende"><b>🎓 Aprende Copilot</b><span>${LRN ? LRN.routesFor(prof).length : ''} mini-rutas en 4 niveles con Microsoft Learn, prácticas y tests.</span>${pb(learnPct, '#2E8B57')}</a>
+        <a class="tile" style="--c:#E0703F" href="#/prompts"><b>💬 Biblioteca de prompts</b><span>${ALL_PROMPTS.length} prompts por área para tareas repetitivas.</span></a>
+        <a class="tile" style="--c:#C2497A" href="#/calendario"><b>📅 Calendario</b><span>${nextPost ? 'Próximo: ' + esc(nextPost.title) : 'Publicaciones y ediciones de la newsletter.'}</span></a>
+      </div>`;
   }
 
   function renderPrompts(dept) {
@@ -109,7 +133,7 @@
     const related = D.POSTS.filter(x => x.id !== p.id && x.dept === p.dept)
       .concat(D.POSTS.filter(x => x.dept === 'config' && x.id !== p.id)).slice(0, 5);
     const prompts = p.body.filter(b => b[0] === 'prompt').map(b => b[1].t);
-    document.title = p.title + ' · Copilot Hub';
+    document.title = p.title + ' · Campus Digital';
     view.innerHTML = `
       <a class="back" href="#/${p.dept === 'config' ? '' : 'dept/' + p.dept}">← ${p.dept === 'config' ? 'Blog' : esc(d.name)}</a>
       <div class="article-layout">
@@ -236,8 +260,13 @@
     const h = location.hash.replace(/^#\/?/, '');
     const [a, b] = h.split('/');
     document.querySelectorAll('.nav a').forEach(n => n.classList.toggle('on',
-      (n.dataset.r === 'blog' && (a === '' || a === 'dept' || a === 'post')) || n.dataset.r === a));
-    if (a !== 'post') document.title = 'Copilot Hub · Tips para dirección';
+      (n.dataset.r === 'blog' && (a === '' || a === 'dept' || a === 'post')) || (n.dataset.r === 'aprende' && a === 'ruta') || n.dataset.r === a));
+    if (a !== 'post') document.title = 'Campus Digital · Formación interna';
+    if (window.LEARN_UI && a !== 'aprende' && a !== 'ruta') window.LEARN_UI.clear();
+    if (window.ONB_UI && a !== 'onboarding') window.ONB_UI.clear();
+    if (a === 'onboarding') return window.ONB_UI.render(view);
+    if (a === 'aprende') return window.LEARN_UI.renderLearn(view);
+    if (a === 'ruta') return window.LEARN_UI.renderRoute(view, b);
     if (a === 'calendario') return renderCalendar();
     if (a === 'post') return renderPost(b);
     if (a === 'prompts') return renderPrompts(b && D.DEPTS[b] ? b : null);
@@ -246,6 +275,7 @@
   }
 
   document.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
+  if (window.HUB_PROGRESS) window.HUB_PROGRESS.onChange(() => { if (/^#?\/?$/.test(location.hash)) renderHome(null); });
   window.addEventListener('hashchange', () => { state.q = ''; route(); });
   route();
 })();

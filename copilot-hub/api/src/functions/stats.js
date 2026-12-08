@@ -1,7 +1,7 @@
 /* GET /api/stats?from=YYYY-MM-DD&to=YYYY-MM-DD — eventos en bruto para el panel de administración (rol admin). */
 const { app } = require('@azure/functions');
 const { odata } = require('@azure/data-tables');
-const { table, principal, json } = require('../shared');
+const { table, principal, json, hasRole } = require('../shared');
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 366;
@@ -13,7 +13,7 @@ app.http('stats', {
   handler: async (request, context) => {
     const user = principal(request);
     // Doble control: staticwebapp.config.json ya exige el rol "admin" para /api/stats
-    if (!user || !(user.userRoles || []).includes('admin')) return json(403, { error: 'Solo administradores' });
+    if (!hasRole(user, ['admin'])) return json(403, { error: 'Solo administradores' });
 
     const today = new Date().toISOString().slice(0, 10);
     let to = request.query.get('to') || today;

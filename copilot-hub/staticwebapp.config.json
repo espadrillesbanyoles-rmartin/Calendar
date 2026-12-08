@@ -39,6 +39,30 @@
       ]
     },
     {
+      "route": "/formacion.html",
+      "allowedRoles": [
+        "formacion",
+        "admin"
+      ],
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "route": "/assets/formacion.js",
+      "allowedRoles": [
+        "formacion",
+        "admin"
+      ]
+    },
+    {
+      "route": "/api/progress-report",
+      "allowedRoles": [
+        "formacion",
+        "admin"
+      ]
+    },
+    {
       "route": "/api/*",
       "allowedRoles": [
         "authenticated"

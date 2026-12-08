@@ -42,4 +42,6 @@ table.t tr.click { cursor: pointer; }
 .recent time { color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #expected { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 13px; margin-bottom: 10px; resize: vertical; }
 .dot2 { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .hbar { grid-template-columns: 100px minmax(0,1fr) 60px; } }
+table.t td .lvl { white-space: nowrap; }
+.cols.wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .cols.wide { grid-template-columns: 1fr; } .cols { grid-template-columns: 1fr; } .hbar { grid-template-columns: 100px minmax(0,1fr) 60px; } }

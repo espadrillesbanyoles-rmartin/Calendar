@@ -76,12 +76,13 @@
       if (!r.ok) throw 0;
       const { clientPrincipal } = await r.json();
       if (clientPrincipal) {
-        const isAdmin = (clientPrincipal.userRoles || []).includes('admin');
-        el.innerHTML = `${isAdmin ? '<a href="/admin.html">📈 Admin</a>' : ''}<span>👤 ${esc(clientPrincipal.userDetails)}</span><a href="/.auth/logout?post_logout_redirect_uri=/">Salir</a>`;
+        const roles = clientPrincipal.userRoles || [];
+        const isAdmin = roles.includes('admin'), isTraining = isAdmin || roles.includes('formacion');
+        el.innerHTML = `${isTraining ? '<a href="/formacion.html">🎓 Formación</a>' : ''}${isAdmin ? '<a href="/admin.html">📈 Admin</a>' : ''}<span>👤 ${esc(clientPrincipal.userDetails)}</span><a href="/.auth/logout?post_logout_redirect_uri=/">Salir</a>`;
       }
     } catch (e) {
       // Fuera de Azure (local / vista previa): enlace al panel con datos de ejemplo
-      el.innerHTML = '<a href="admin.html">📈 Admin (demo)</a>';
+      el.innerHTML = '<a href="formacion.html">🎓 Formación (demo)</a><a href="admin.html">📈 Admin (demo)</a>';
     }
   }
   document.addEventListener('DOMContentLoaded', loadUser);

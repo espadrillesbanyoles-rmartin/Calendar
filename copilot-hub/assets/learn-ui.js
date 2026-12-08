@@ -1,0 +1,175 @@
+/* Sección "Aprende": niveles, mini-rutas y perfil del usuario (#/aprende, #/ruta/<id>) */
+(function () {
+  const { D, esc, promptHTML, ALL_PROMPTS, toast } = window.HUB;
+  const LRN = window.COPILOT_LEARNING;
+  const PR = window.HUB_PROGRESS;
+  const ICON = { learn: '🎓', hub: '📄', practice: '🧪', quiz: '❓', action: '✅' };
+  const TYPE = { learn: 'Microsoft Learn', hub: 'Artículo del blog', practice: 'Práctica', quiz: 'Comprobación', action: 'Tarea' };
+  const AREAS = ['rrhh', 'legal', 'finanzas', 'comercial', 'operaciones', 'marketing', 'digital'];
+  let view, current = null, quizMsg = {};
+
+  const lvl = n => LRN.LEVELS[n];
+  const badge = n => `<span class="lvl" style="--c:${lvl(n).color}">${lvl(n).icon} Nivel ${n} · ${esc(lvl(n).name)}</span>`;
+  const bar = (pct, color) => `<div class="pbar"><div style="width:${Math.round(pct * 100)}%;background:${color || '#2E8B57'}"></div></div>`;
+  const dur = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min';
+
+  function nextLevelInfo() {
+    const n = LRN.levelOf(PR.done, PR.profile);
+    if (n >= 4) return { n, next: null, pct: 1 };
+    const routes = LRN.routesFor(PR.profile).filter(r => r.level === n + 1);
+    const steps = routes.reduce((t, r) => t + r.steps.length, 0);
+    const ok = routes.reduce((t, r) => t + r.steps.filter(s => PR.done[r.id + ':' + s.id]).length, 0);
+    return { n, next: n + 1, pct: ok / steps, left: routes.filter(r => !LRN.routeDone(r, PR.done)) };
+  }
+
+  function renderLearn() {
+    current = { kind: 'home' };
+    const info = nextLevelInfo();
+    const deptOpts = ['<option value="">— Elige tu área —</option>']
+      .concat(AREAS.map(a => `<option value="${a}" ${PR.profile.dept === a ? 'selected' : ''}>${D.DEPTS[a].icon} ${esc(D.DEPTS[a].name)}</option>`))
+      .concat(`<option value="otro" ${PR.profile.dept === 'otro' ? 'selected' : ''}>Otra área</option>`).join('');
+    view.innerHTML = `
+      <section class="learn-hero">
+        <div>
+          <h1>Aprende Copilot paso a paso</h1>
+          <p>Mini-rutas de 40-60 minutos que combinan recursos oficiales de <b>Microsoft Learn</b>, artículos del blog y prácticas con tus propias tareas. Completa todas las rutas de un nivel para subir al siguiente.</p>
+          <p class="small muted">${PR.mode === 'api' ? '🔒 Tu progreso se guarda con tu usuario corporativo y lo ve el equipo de Formación de RRHH.' : '💾 Vista previa: tu progreso se guarda solo en este navegador.'}</p>
+        </div>
+        <div class="me">
+          <div class="small muted">Tu nivel actual</div>
+          <div style="margin:6px 0 12px">${badge(info.n)}</div>
+          ${info.next ? `<div class="small">Progreso hacia <b>${esc(lvl(info.next).name)}</b>: ${Math.round(info.pct * 100)}%</div>${bar(info.pct, lvl(info.next).color)}
+            <div class="small muted" style="margin-top:6px">Te falta: ${info.left.map(r => `<a href="#/ruta/${r.id}">${esc(r.title)}</a>`).join(', ')}</div>`
+          : '<div class="small">🏆 Has completado todo el itinerario. ¡Eres referente de Copilot!</div>'}
+          <div class="small" style="margin-top:12px">Itinerario completo: ${Math.round(LRN.totalPct(PR.done, PR.profile) * 100)}%</div>${bar(LRN.totalPct(PR.done, PR.profile), '#1C2230')}
+        </div>
+      </section>
+
+      ${[1, 2, 3, 4].map(n => {
+        const routes = LRN.routesFor(PR.profile).filter(r => r.level === n);
+        const unlocked = n <= info.n + 1;
+        return `<div class="level-row">
+          <div class="level-head" style="--c:${lvl(n).color}">
+            <span class="lvl" style="--c:${lvl(n).color}">${lvl(n).icon} Nivel ${n} · ${esc(lvl(n).name)}</span>
+            <span class="muted small">${esc(lvl(n).desc)}</span>
+            ${!unlocked ? '<span class="small muted">· 🔒 recomendado completar el nivel anterior</span>' : ''}
+          </div>
+          <div class="grid">${routes.map(r => {
+            const pct = LRN.routePct(r, PR.done), done = pct === 1;
+            return `<a class="card route ${unlocked ? '' : 'locked'}" style="--c:${lvl(n).color}" href="#/ruta/${r.id}">
+              <div class="meta"><span>⏱ ${dur(r.minutes)}</span>·<span>${r.steps.length} pasos</span>·<span>${r.steps.filter(s => s.type === 'learn').length} de Microsoft Learn</span>${done ? '<span class="st ok">Completada</span>' : pct > 0 ? '<span class="st prog">En curso</span>' : ''}</div>
+              <h3>${esc(r.title)}</h3><p>${esc(r.summary)}</p>${bar(pct, lvl(n).color)}
+            </a>`;
+          }).join('')}</div></div>`;
+      }).join('')}
+
+      <div class="cols2">
+        <section class="box" id="perfil">
+          <h4>Mi perfil formativo</h4>
+          <label class="fl">Área<select id="pDept">${deptOpts}</select></label>
+          <label class="fl">Rol<select id="pRole"><option value="">— Elige tu rol —</option><option value="staff" ${PR.profile.role === 'staff' ? 'selected' : ''}>👤 Staff</option><option value="director" ${PR.profile.role === 'director' ? 'selected' : ''}>⭐ Director/a de área</option></select></label>
+          <label class="fl">Enlace a tu expediente de Microsoft Learn <span class="muted">(opcional)</span>
+            <input id="pTr" type="url" placeholder="https://learn.microsoft.com/es-es/users/…/transcript/…" value="${esc(PR.profile.transcript || '')}"></label>
+          <p class="small muted">En Microsoft Learn: tu foto › Perfil › Expediente › Compartir vínculo. Así Formación puede ver los módulos y logros que completes en Learn.</p>
+          <button class="btn sm" id="pSave">Guardar perfil</button>
+        </section>
+        <section class="box">
+          <h4>Más recursos oficiales</h4>
+          ${LRN.MORE.map(m => `<a href="${m.url}" target="_blank" rel="noopener">🎓 ${esc(m.title)} ↗<br><span class="small muted">${esc(m.note)}</span></a>`).join('')}
+        </section>
+      </div>`;
+  }
+
+  function stepBody(r, s) {
+    const k = r.id + ':' + s.id, done = !!PR.done[k];
+    const toggle = label => `<button class="btn sm ${done ? 'ghost' : ''}" data-step="${r.id}:${s.id}" data-val="${done ? 0 : 1}">${done ? '↺ Desmarcar' : label}</button>`;
+    if (s.type === 'learn') return `<div class="row-actions"><a class="btn sm ghost" href="${s.url}" target="_blank" rel="noopener" data-learn="${r.id}:${s.id}">Abrir en Microsoft Learn ↗</a>${toggle('He completado este recurso')}</div>`;
+    if (s.type === 'hub') {
+      const links = s.post ? `<a class="btn sm ghost" href="#/post/${s.post}">Leer el artículo</a>`
+        : (() => {
+            const dept = AREAS.includes(PR.profile.dept) ? PR.profile.dept : null;
+            const posts = D.POSTS.filter(p => dept ? p.dept === dept : AREAS.includes(p.dept));
+            return (dept ? '' : '<p class="small muted">Indica tu área en "Mi perfil" para ver solo tus artículos.</p>') +
+              posts.map(p => `<a class="btn sm ghost" style="margin:2px" href="#/post/${p.id}">${D.DEPTS[p.dept].icon} ${esc(p.title)}</a>`).join('');
+          })();
+      return `<div class="row-actions">${links}${toggle('Leído')}</div>`;
+    }
+    if (s.type === 'practice') {
+      const p = s.prompt && ALL_PROMPTS.find(x => x.id === s.prompt);
+      return `<p>${esc(s.task)}</p>${p ? promptHTML(p, false) : ''}<div class="row-actions">${toggle('Lo he hecho')}</div>`;
+    }
+    if (s.type === 'action') return `<p>${esc(s.task)}</p>${s.profile ? `<p class="small">${PR.profile.transcript ? '✓ Enlace guardado en tu perfil.' : '<a href="#/aprende" data-goprofile>Ir a "Mi perfil" →</a>'}</p>` : ''}<div class="row-actions">${toggle('Hecho')}</div>`;
+    if (s.type === 'quiz') {
+      const msg = quizMsg[k];
+      return `<p><b>${esc(s.question)}</b></p><div class="quiz">${s.options.map((o, i) =>
+        `<button class="opt ${done && i === s.answer ? 'right' : ''} ${msg && msg.i === i && !msg.ok ? 'wrong' : ''}" data-quiz="${r.id}:${s.id}:${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+        ${msg && !msg.ok ? `<p class="callout warn small">No es correcto. Pista: ${esc(s.hint)}</p>` : ''}
+        ${done ? `<p class="callout tip small">✓ Correcto. ${esc(s.hint)}</p>` : ''}`;
+    }
+    return '';
+  }
+
+  function renderRoute(id) {
+    const r = LRN.ROUTES.find(x => x.id === id);
+    if (!r) { view.innerHTML = '<div class="empty">Ruta no encontrada. <a href="#/aprende">Volver</a></div>'; return; }
+    current = { kind: 'route', id };
+    const c = lvl(r.level).color, pct = LRN.routePct(r, PR.done);
+    const mine = LRN.routesFor(PR.profile), idx = mine.indexOf(r), next = idx >= 0 ? mine[idx + 1] : null;
+    view.innerHTML = `
+      <a class="back" href="#/aprende">← Aprende</a>
+      <article class="article" style="--c:${c}">
+        <div class="meta">${badge(r.level)}<span>⏱ ${dur(r.minutes)} · ${r.steps.length} pasos</span></div>
+        <h1>${esc(r.title)}</h1>
+        <p class="lead">${esc(r.summary)}</p>
+        <div class="small">${Math.round(pct * 100)}% completado</div>${bar(pct, c)}
+        <div class="callout tip">💡 <b>Tip rápido:</b> ${esc(r.tip)}</div>
+        ${pct === 1 ? `<div class="callout tip" style="background:#FFF8E1;border-color:#D9A441">🎉 <b>¡Ruta completada!</b> ${next ? `Siguiente: <a href="#/ruta/${next.id}">${esc(next.title)}</a>` : 'Has terminado todo el itinerario.'}</div>` : ''}
+        <ol class="route-steps">${r.steps.map((s, i) => {
+          const done = !!PR.done[r.id + ':' + s.id];
+          return `<li class="${done ? 'done' : ''}">
+            <div class="step-head"><span class="chk">${done ? '✓' : i + 1}</span>
+              <div><div class="small muted">${ICON[s.type]} ${TYPE[s.type]}${s.minutes ? ' · ' + dur(s.minutes) : ''}</div><b>${esc(s.title)}</b></div></div>
+            <div class="step-body">${stepBody(r, s)}</div></li>`;
+        }).join('')}</ol>
+        ${next ? `<a class="btn" href="#/ruta/${next.id}">Siguiente ruta: ${esc(next.title)} →</a>` : ''}
+      </article>`;
+  }
+
+  function rerender() { if (!current) return; current.kind === 'route' ? renderRoute(current.id) : renderLearn(); }
+
+  document.addEventListener('click', async e => {
+    const st = e.target.closest('[data-step]');
+    if (st) {
+      const [route, step] = st.dataset.step.split(':');
+      const before = LRN.levelOf(PR.done, PR.profile);
+      await PR.setStep(route, step, st.dataset.val === '1');
+      const after = LRN.levelOf(PR.done, PR.profile);
+      if (after > before) toast(`🎉 ¡Has subido a Nivel ${after} · ${lvl(after).name}!`);
+      return;
+    }
+    const q = e.target.closest('[data-quiz]');
+    if (q) {
+      const [route, step, i] = q.dataset.quiz.split(':');
+      const r = LRN.ROUTES.find(x => x.id === route), s = r.steps.find(x => x.id === step);
+      const ok = +i === s.answer;
+      quizMsg[route + ':' + step] = { i: +i, ok };
+      if (ok) { const before = LRN.levelOf(PR.done, PR.profile); await PR.setStep(route, step, true); const after = LRN.levelOf(PR.done, PR.profile); toast(after > before ? `🎉 ¡Has subido a Nivel ${after} · ${lvl(after).name}!` : '✓ Correcto'); }
+      else rerender();
+      return;
+    }
+    if (e.target.closest('#pSave')) {
+      const tr = document.getElementById('pTr').value.trim();
+      if (tr && !/^https:\/\/learn\.microsoft\.com\//.test(tr)) return toast('El enlace debe empezar por https://learn.microsoft.com/');
+      if (await PR.saveProfile({ dept: document.getElementById('pDept').value, role: document.getElementById('pRole').value, transcript: tr })) toast('Perfil guardado');
+      return;
+    }
+    if (e.target.closest('[data-goprofile]')) setTimeout(() => { const p = document.getElementById('perfil'); p && p.scrollIntoView({ behavior: 'smooth' }); }, 50);
+  });
+
+  PR.onChange(rerender);
+  window.LEARN_UI = {
+    renderLearn: v => { view = v; renderLearn(); },
+    renderRoute: (v, id) => { view = v; renderRoute(id); window.scrollTo(0, 0); },
+    clear: () => { current = null; }
+  };
+})();

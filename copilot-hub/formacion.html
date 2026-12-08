@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de Formación · Campus Digital</title>
+  <meta name="claude:search" content="Panel de Formación de RRHH para seguir el avance de la plantilla en el itinerario de Copilot: niveles alcanzados, rutas completadas, progreso por área y persona, expedientes de Microsoft Learn y usuarios que necesitan seguimiento. Tablas ordenables y exportación CSV.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="in">
+      <a class="brand" href="index.html#/"><span class="logo">🎓</span> Campus Digital</a>
+      <nav class="nav">
+        <a href="index.html#/">Inicio</a>
+        <a href="index.html#/onboarding">Onboarding IT</a>
+        <a href="index.html#/aprende">Aprende</a>
+        <a href="index.html#/prompts">Biblioteca de prompts</a>
+        <a href="index.html#/calendario">Calendario</a>
+        <a href="newsletter.html">Newsletter</a>
+        <a href="formacion.html" class="on">🎓 Formación</a>
+      </nav>
+      <div class="user" id="user"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="adm-head">
+      <div>
+        <h1>Panel de Formación</h1>
+        <p class="muted">Avance de la plantilla en el itinerario de Copilot: niveles, rutas y recursos de Microsoft Learn.</p>
+      </div>
+      <div class="range">
+        <select id="fDept" class="search" style="min-width:0"></select>
+        <input id="fQ" class="search" style="min-width:200px" placeholder="Buscar persona…">
+        <button class="btn sm" id="reload">Actualizar</button>
+        <button class="btn sm ghost" id="csv">⬇️ CSV</button>
+      </div>
+    </div>
+
+    <div id="notice"></div>
+    <section class="kpis" id="kpis"></section>
+
+    <div class="cols">
+      <section class="box2"><h2>Distribución por nivel</h2><div id="levels"></div></section>
+      <section class="box2"><h2>Nivel medio por área</h2><div class="scroll"><table class="t" id="areas"></table></div></section>
+    </div>
+
+    <div class="cols wide">
+      <section class="box2">
+        <h2>Personas <span class="muted small">pulsa una fila para ver su itinerario</span></h2>
+        <div class="scroll"><table class="t" id="people"></table></div>
+      </section>
+      <section class="box2" id="detail"><h2>Itinerario individual</h2><p class="muted">Selecciona una persona.</p></section>
+    </div>
+
+    <section class="box2"><h2>Rutas</h2><div class="scroll"><table class="t" id="routes"></table></div></section>
+
+    <div class="cols">
+      <section class="box2"><h2>Necesitan seguimiento</h2><p class="muted small">Sin avances en los últimos 14 días y sin completar el nivel 2, o que no han empezado.</p><div id="follow"></div></section>
+      <section class="box2">
+        <h2>Plantilla objetivo</h2>
+        <p class="muted small">Un correo por línea (opcional: <code>correo, Nombre, Área</code>) para detectar quién no ha empezado. Se guarda en este navegador.</p>
+        <textarea id="expected" rows="7" placeholder="persona@empresa.com, Nombre Apellido, Finanzas"></textarea>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/learning.js"></script>
+  <script src="assets/onboarding.js"></script>
+  <script src="assets/formacion.js"></script>
+</body>
+</html>

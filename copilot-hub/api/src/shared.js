@@ -1,16 +1,15 @@
 const { TableClient } = require('@azure/data-tables');
 
-const TABLE = 'copilothubevents';
-let client;
+const clients = {};
 
-/** Cliente de Azure Table Storage (crea la tabla la primera vez). */
-async function table() {
-  if (client) return client;
+/** Cliente de Azure Table Storage (crea la tabla la primera vez). Por defecto, la de eventos. */
+async function table(name = 'copilothubevents') {
+  if (clients[name]) return clients[name];
   const cs = process.env.STORAGE_CONNECTION_STRING;
   if (!cs) throw new Error('Falta la variable STORAGE_CONNECTION_STRING en la configuración de la Static Web App');
-  const c = TableClient.fromConnectionString(cs, TABLE);
+  const c = TableClient.fromConnectionString(cs, name);
   try { await c.createTable(); } catch (e) { if (e.statusCode !== 409) throw e; }
-  client = c;
+  clients[name] = c;
   return c;
 }
 
@@ -26,4 +25,6 @@ function principal(request) {
 
 const json = (status, body) => ({ status, jsonBody: body, headers: { 'Cache-Control': 'no-store' } });
 
-module.exports = { table, principal, json };
+const hasRole = (user, roles) => !!user && (user.userRoles || []).some(r => roles.includes(r));
+
+module.exports = { table, principal, json, hasRole };

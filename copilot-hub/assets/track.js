@@ -14,6 +14,8 @@
     if (a === 'prompts') return b ? 'prompts/' + b : 'prompts';
     if (a === 'dept' && b) return 'dept/' + b;
     if (a === 'calendario') return 'calendario';
+    if (a === 'aprende') return 'aprende';
+    if (a === 'ruta' && b) return 'ruta/' + b;
     return 'home';
   }
 
