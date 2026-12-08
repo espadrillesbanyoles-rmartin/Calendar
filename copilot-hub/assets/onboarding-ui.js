@@ -52,6 +52,7 @@
           <div class="prof-row">
             <label class="fl">Mi área${sel('oDept', own.dept, deptOpts, '— Elige tu área —')}</label>
             <label class="fl">Mi rol${sel('oRole', own.role, roleOpts, '— Elige tu rol —')}</label>
+            <label class="fl">Business Central${sel('oBc', own.bc || '', [['si', 'Sí, lo uso'], ['no', 'No lo uso']], 'Según mi área')}</label>
           </div>
         </div>
         <div class="me">
@@ -99,8 +100,8 @@
 
   document.addEventListener('change', async e => {
     if (!active) return;
-    if (e.target.id === 'oDept' || e.target.id === 'oRole') {
-      await PR.saveProfile({ dept: document.getElementById('oDept').value, role: document.getElementById('oRole').value });
+    if (e.target.id === 'oDept' || e.target.id === 'oRole' || e.target.id === 'oBc') {
+      await PR.saveProfile({ dept: document.getElementById('oDept').value, role: document.getElementById('oRole').value, bc: document.getElementById('oBc').value });
       toast('Perfil actualizado: tu plan se ha adaptado');
     }
   });

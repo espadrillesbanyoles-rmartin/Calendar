@@ -2,7 +2,7 @@
 (function () {
   const { D, esc, fmtDate, ALL_PROMPTS, toast, copyText } = window.HUB;
   const $ = id => document.getElementById(id);
-  const AREAS = ['rrhh', 'legal', 'finanzas', 'comercial', 'operaciones', 'marketing', 'digital', 'general'];
+  const AREAS = ['rrhh', 'legal', 'finanzas', 'comercial', 'operaciones', 'marketing', 'digital', 'bc', 'general'];
   const DEFAULT_ON = AREAS.filter(a => a !== 'general');
   const store = {
     get: k => { try { return localStorage.getItem('copilothub.' + k); } catch (e) { return null; } },

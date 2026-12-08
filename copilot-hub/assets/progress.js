@@ -37,7 +37,7 @@
     return post({ action: 'step', route, step, done: !!done });
   };
   P.saveProfile = async patch => {
-    P.profile = Object.assign({ dept: '', role: '', transcript: '' }, P.profile, patch);
+    P.profile = Object.assign({ dept: '', role: '', bc: '', transcript: '' }, P.profile, patch);
     emit();
     return post(Object.assign({ action: 'profile' }, P.profile));
   };

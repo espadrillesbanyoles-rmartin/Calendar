@@ -1,7 +1,7 @@
 /* /api/progress — progreso formativo del usuario autenticado.
    GET  → { profile: { dept, transcript }, done: { "ruta:paso": timestampMs } }
    POST → { action: 'step', route, step, done: true|false }
-        | { action: 'profile', dept, role, transcript }
+        | { action: 'profile', dept, role, bc ('si'|'no'|''), transcript }
         | { action: 'feedback', route, rating (1-5), minutes (ahorro semanal), comment } */
 const { app } = require('@azure/functions');
 const { table, principal, json, LEARN_STEPS } = require('../shared');
@@ -24,9 +24,9 @@ app.http('progress', {
     try {
       const t = await table(TABLE);
       if (request.method === 'GET') {
-        const done = {}, feedback = {}, evidence = {}; let profile = { dept: '', role: '', transcript: '' };
+        const done = {}, feedback = {}, evidence = {}; let profile = { dept: '', role: '', bc: '', transcript: '' };
         for await (const e of t.listEntities({ queryOptions: { filter: `PartitionKey eq '${email.replace(/'/g, "''")}'` } })) {
-          if (e.rowKey === 'profile') profile = { dept: e.dept || '', role: e.role || '', transcript: e.transcript || '' };
+          if (e.rowKey === 'profile') profile = { dept: e.dept || '', role: e.role || '', bc: e.bc || '', transcript: e.transcript || '' };
           else if (e.rowKey.startsWith('step|')) done[e.rowKey.slice(5)] = e.ts || 0;
           else if (e.rowKey.startsWith('ev|')) evidence[e.rowKey.slice(3)] = { status: e.status, filename: e.filename, size: e.size, ts: e.ts, note: e.note || '' };
           else if (e.rowKey.startsWith('fb|')) feedback[e.rowKey.slice(3)] = { rating: e.rating, minutes: e.minutes, comment: e.comment || '', ts: e.ts };
@@ -50,10 +50,11 @@ app.http('progress', {
         const dept = String(body.dept || '');
         const role = String(body.role || '');
         const transcript = String(body.transcript || '').trim();
+        const bc = ['si', 'no'].includes(body.bc) ? body.bc : '';
         if (!DEPTS.has(dept)) return json(400, { error: 'Departamento no válido' });
         if (!ROLES.has(role)) return json(400, { error: 'Rol no válido' });
         if (transcript && !TRANSCRIPT.test(transcript)) return json(400, { error: 'El enlace debe ser de learn.microsoft.com' });
-        await t.upsertEntity({ partitionKey: email, rowKey: 'profile', dept, role, transcript, updated: Date.now() }, 'Replace');
+        await t.upsertEntity({ partitionKey: email, rowKey: 'profile', dept, role, bc, transcript, updated: Date.now() }, 'Replace');
         return json(200, { ok: true });
       }
 

@@ -14,7 +14,7 @@ app.http('progressReport', {
       const users = {};
       for await (const e of t.listEntities()) {
         const u = users[e.partitionKey] = users[e.partitionKey] || { user: e.partitionKey, dept: '', role: '', transcript: '', done: {}, feedback: {}, evidence: {} };
-        if (e.rowKey === 'profile') { u.dept = e.dept || ''; u.role = e.role || ''; u.transcript = e.transcript || ''; }
+        if (e.rowKey === 'profile') { u.dept = e.dept || ''; u.role = e.role || ''; u.bc = e.bc || ''; u.transcript = e.transcript || ''; }
         else if (e.rowKey.startsWith('step|')) u.done[e.rowKey.slice(5)] = e.ts || 0;
         else if (e.rowKey.startsWith('ev|')) u.evidence[e.rowKey.slice(3)] = { status: e.status, filename: e.filename, size: e.size, ts: e.ts, note: e.note || '', reviewer: e.reviewer || '' };
         else if (e.rowKey.startsWith('fb|')) u.feedback[e.rowKey.slice(3)] = { rating: e.rating, minutes: e.minutes, comment: e.comment || '', ts: e.ts };

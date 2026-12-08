@@ -40,3 +40,8 @@ Acciones: rehacer las rutas con valoración < 3,5; crear rutas para lo que más 
 - Revisa en el panel de Formación las evidencias **pendientes** (objetivo: menos de 5 días hábiles).
 - Valida si el documento es del recurso correcto y se ve el nombre de la persona; si no, recházala indicando el motivo.
 - Al añadir o cambiar un recurso de Learn en `assets/learning.js`, regenera `api/src/learn-steps.json` (`cd api && npm run sync`).
+
+## Business Central (cada release wave: abril y octubre)
+
+- Revisa las novedades de Copilot y agentes de Business Central (notas de la versión en Microsoft Learn y Copilot Roadmap) y actualiza el artículo `copilot-business-central` y las rutas `bc-*`.
+- Confirma con IT qué funciones están activas en vuestro entorno (página *Funciones de Copilot y agentes*) y su disponibilidad para España y español.

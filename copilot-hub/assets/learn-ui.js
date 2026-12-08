@@ -3,13 +3,16 @@
   const { D, esc, promptHTML, ALL_PROMPTS, toast } = window.HUB;
   const LRN = window.COPILOT_LEARNING;
   const PR = window.HUB_PROGRESS;
-  const ICON = { learn: '🎓', hub: '📄', practice: '🧪', quiz: '❓', action: '✅' };
-  const TYPE = { learn: 'Microsoft Learn', hub: 'Artículo del blog', practice: 'Práctica', quiz: 'Comprobación', action: 'Tarea' };
+  const ICON = { learn: '🎓', doc: '📘', hub: '📄', practice: '🧪', quiz: '❓', action: '✅' };
+  const TYPE = { learn: 'Microsoft Learn', doc: 'Documentación de Microsoft Learn', hub: 'Artículo del blog', practice: 'Práctica', quiz: 'Comprobación', action: 'Tarea' };
   const AREAS = ['rrhh', 'legal', 'finanzas', 'comercial', 'operaciones', 'marketing', 'digital'];
   let view, current = null, quizMsg = {}, fbTmp = {}, fbEdit = {};
 
   const lvl = n => LRN.LEVELS[n];
   const badge = n => `<span class="lvl" style="--c:${lvl(n).color}">${lvl(n).icon} Nivel ${n} · ${esc(lvl(n).name)}</span>`;
+  const BC_C = '#0E7C86';
+  const bcBadge = n => `<span class="lvl" style="--c:${BC_C}">🧾 Business Central · ${esc(LRN.BC_STAGES[n] || '')}</span>`;
+  const routeBadge = r => r.track === 'bc' ? bcBadge(r.level) : badge(r.level);
   const bar = (pct, color) => `<div class="pbar"><div style="width:${Math.round(pct * 100)}%;background:${color || '#2E8B57'}"></div></div>`;
   const dur = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min';
 
@@ -63,11 +66,14 @@
           }).join('')}</div></div>`;
       }).join('')}
 
+      ${bcSection()}
+
       <div class="cols2">
         <section class="box" id="perfil">
           <h4>Mi perfil formativo</h4>
           <label class="fl">Área<select id="pDept">${deptOpts}</select></label>
           <label class="fl">Rol<select id="pRole"><option value="">— Elige tu rol —</option><option value="staff" ${PR.profile.role === 'staff' ? 'selected' : ''}>👤 Staff</option><option value="director" ${PR.profile.role === 'director' ? 'selected' : ''}>⭐ Director/a de área</option></select></label>
+          <label class="fl">¿Usas Business Central?<select id="pBc"><option value="">Según mi área${['finanzas', 'operaciones', 'comercial'].includes(PR.profile.dept) ? ' (sí)' : ' (no)'}</option><option value="si" ${PR.profile.bc === 'si' ? 'selected' : ''}>Sí, lo uso</option><option value="no" ${PR.profile.bc === 'no' ? 'selected' : ''}>No lo uso</option></select></label>
           <label class="fl">Enlace a tu expediente de Microsoft Learn <span class="muted">(opcional)</span>
             <input id="pTr" type="url" placeholder="https://learn.microsoft.com/es-es/users/…/transcript/…" value="${esc(PR.profile.transcript || '')}"></label>
           <p class="small muted">En Microsoft Learn: tu foto › Perfil › Expediente › Compartir vínculo. Así Formación puede ver los módulos y logros que completes en Learn.</p>
@@ -84,6 +90,7 @@
     const k = r.id + ':' + s.id, done = !!PR.done[k];
     const toggle = label => `<button class="btn sm ${done ? 'ghost' : ''}" data-step="${r.id}:${s.id}" data-val="${done ? 0 : 1}">${done ? '↺ Desmarcar' : label}</button>`;
     if (s.type === 'learn') return learnEvidence(r, s);
+    if (s.type === 'doc') return `<div class="row-actions"><a class="btn sm ghost" href="${s.url}" target="_blank" rel="noopener">Leer en Microsoft Learn ↗</a>${toggle('Leído')}</div>`;
     if (s.type === 'hub') {
       const links = s.post ? `<a class="btn sm ghost" href="#/post/${s.post}">Leer el artículo</a>`
         : (() => {
@@ -124,21 +131,43 @@
     return `${help}<div class="row-actions">${open}${picker('⬆ Subir evidencia y completar')}</div>`;
   }
 
+  /* Itinerario de Business Central: onboarding en el ERP + Copilot en BC (no cuenta para el nivel de Copilot) */
+  function bcSection() {
+    const routes = LRN.routesFor(PR.profile, 'bc');
+    if (!routes.length) return `<div class="callout tip small" id="bc">🧾 <b>¿Usas Business Central?</b> Indícalo en "Mi perfil" y verás el itinerario de onboarding en el ERP y Copilot en Business Central. <a href="#/aprende" data-goprofile>Ir a Mi perfil →</a></div>`;
+    const p = LRN.totalPct(PR.done, PR.profile, 'bc');
+    return `<section class="bc-track" id="bc">
+      <div class="level-head" style="--c:${BC_C}">
+        <span class="lvl" style="--c:${BC_C}">🧾 Business Central · Onboarding y Copilot</span>
+        <span class="muted small">Itinerario propio para quienes trabajan con el ERP: no afecta a tu nivel de Copilot.</span>
+        <span class="small" style="margin-left:auto"><b>${Math.round(p * 100)}%</b> completado</span>
+      </div>
+      <div class="grid">${routes.map(r => {
+        const pct = LRN.routePct(r, PR.done), done = pct === 1;
+        return `<a class="card route" style="--c:${BC_C}" href="#/ruta/${r.id}">
+          <div class="meta"><span class="pill">${r.level}. ${esc(LRN.BC_STAGES[r.level])}</span><span>⏱ ${dur(r.minutes)}</span>·<span>${r.steps.length} pasos</span>${done ? '<span class="st ok">Completada</span>' : pct > 0 ? '<span class="st prog">En curso</span>' : ''}</div>
+          <h3>${esc(r.title)}</h3><p>${esc(r.summary)}</p>${bar(pct, BC_C)}
+        </a>`;
+      }).join('')}</div>
+      <p class="small"><a href="#/dept/bc">🧾 Artículos y prompts de Business Central →</a></p>
+    </section>`;
+  }
+
   function renderRoute(id) {
     const r = LRN.ROUTES.find(x => x.id === id);
     if (!r) { view.innerHTML = '<div class="empty">Ruta no encontrada. <a href="#/aprende">Volver</a></div>'; return; }
     current = { kind: 'route', id };
-    const c = lvl(r.level).color, pct = LRN.routePct(r, PR.done);
-    const mine = LRN.routesFor(PR.profile), idx = mine.indexOf(r), next = idx >= 0 ? mine[idx + 1] : null;
+    const c = r.track === 'bc' ? BC_C : lvl(r.level).color, pct = LRN.routePct(r, PR.done);
+    const mine = LRN.routesFor(PR.profile, r.track), idx = mine.indexOf(r), next = idx >= 0 ? mine[idx + 1] : null;
     view.innerHTML = `
       <a class="back" href="#/aprende">← Aprende</a>
       <article class="article" style="--c:${c}">
-        <div class="meta">${badge(r.level)}<span>⏱ ${dur(r.minutes)} · ${r.steps.length} pasos</span></div>
+        <div class="meta">${routeBadge(r)}<span>⏱ ${dur(r.minutes)} · ${r.steps.length} pasos</span></div>
         <h1>${esc(r.title)}</h1>
         <p class="lead">${esc(r.summary)}</p>
         <div class="small">${Math.round(pct * 100)}% completado</div>${bar(pct, c)}
         <div class="callout tip">💡 <b>Tip rápido:</b> ${esc(r.tip)}</div>
-        ${pct === 1 ? `<div class="callout tip" style="background:#FFF8E1;border-color:#D9A441">🎉 <b>¡Ruta completada!</b> ${next ? `Siguiente: <a href="#/ruta/${next.id}">${esc(next.title)}</a>` : 'Has terminado todo el itinerario.'}</div>${feedbackBox(r)}` : ''}
+        ${pct === 1 ? `<div class="callout tip" style="background:#FFF8E1;border-color:#D9A441">🎉 <b>¡Ruta completada!</b> ${next ? `Siguiente: <a href="#/ruta/${next.id}">${esc(next.title)}</a>` : (r.track === 'bc' ? 'Has terminado el itinerario de Business Central.' : 'Has terminado todo el itinerario.')}</div>${feedbackBox(r)}` : ''}
         <ol class="route-steps">${r.steps.map((s, i) => {
           const done = !!PR.done[r.id + ':' + s.id];
           return `<li class="${done ? 'done' : ''}">
@@ -202,9 +231,10 @@
     if (e.target.closest('#pSave')) {
       const tr = document.getElementById('pTr').value.trim();
       if (tr && !/^https:\/\/learn\.microsoft\.com\//.test(tr)) return toast('El enlace debe empezar por https://learn.microsoft.com/');
-      if (await PR.saveProfile({ dept: document.getElementById('pDept').value, role: document.getElementById('pRole').value, transcript: tr })) toast('Perfil guardado');
+      if (await PR.saveProfile({ dept: document.getElementById('pDept').value, role: document.getElementById('pRole').value, bc: document.getElementById('pBc').value, transcript: tr })) toast('Perfil guardado');
       return;
     }
+    if (e.target.closest('[data-scroll]')) { const id = e.target.closest('[data-scroll]').dataset.scroll; setTimeout(() => { const x = document.getElementById(id); x && x.scrollIntoView({ behavior: 'smooth' }); }, 80); }
     if (e.target.closest('[data-goprofile]')) setTimeout(() => { const p = document.getElementById('perfil'); p && p.scrollIntoView({ behavior: 'smooth' }); }, 50);
   });
 

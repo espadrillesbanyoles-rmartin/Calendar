@@ -75,6 +75,8 @@ Edita `assets/learning.js` (niveles, rutas y pasos). Los enlaces de Learn no lle
 2. Puede pegar en *Mi perfil* el **enlace de su expediente de Learn** (Learn › Perfil › Expediente › Compartir vínculo), que Formación ve en su panel para verificar.
 3. Si necesitáis asignaciones y registros oficiales de cursos, valorad **Viva Learning** (con Microsoft Learn y vuestro LMS como proveedores); este portal puede convivir con él.
 
+**Itinerario de Business Central** (`track: 'bc'` en `assets/learning.js`): onboarding en el ERP, Copilot en Business Central y rutas por área (Finanzas, Comercial, Operaciones) más Excel/Teams. Tiene su propio progreso y no afecta al nivel de Copilot. Lo ve quien marca "¿Usas Business Central? Sí" en su perfil; si no lo indica, por defecto Finanzas, Operaciones y Comercial. Incluye tareas de onboarding IT específicas, el área "Business Central" del blog y una columna en el panel de Formación. Pide a IT que revise en Business Central la página *Funciones de Copilot y agentes* y la disponibilidad por país e idioma antes de lanzar la ruta.
+
 **Roles**: asigna `formacion` a las personas de Formación/RRHH (Static Web App → Administración de roles → Invitar). `admin` también ve el panel de Formación.
 
 **Datos guardados** (tabla `copilothubprogress`): por persona, área, rol, enlace al expediente de Learn, fecha de cada paso completado y estado de cada evidencia (los archivos van a Blob Storage). Borra las evidencias de quien deje la empresa según vuestra política de conservación.

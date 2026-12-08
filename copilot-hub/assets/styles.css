@@ -361,3 +361,7 @@ table.cal th { background: var(--navy); }
 .evid { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 10px; }
 .evid .upl { margin-left: auto; }
 .st.bad { background: #FDECEA; color: #B23A3A; }
+
+/* Itinerario Business Central */
+.bc-track { background: #EAF6F7; border-radius: 20px; padding: 18px 18px 6px; margin: 8px 0 22px; }
+.bc-track .level-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

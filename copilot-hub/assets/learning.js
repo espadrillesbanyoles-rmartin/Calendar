@@ -7,6 +7,10 @@
      practice → ejercicio práctico en Copilot (el usuario confirma que lo ha hecho)
      quiz     → pregunta de comprobación (se completa al acertar)
      action   → tarea (compartir expediente, proponer un prompt…)
+     doc      → documentación de Microsoft Learn (no emite insignia: se marca como leída)
+   Itinerarios ("track"): 'copilot' (por defecto, define el nivel) y 'bc'
+   (Business Central: onboarding en el ERP y Copilot en Business Central).
+   audience: { roles, depts, bc: true } → bc: solo para quien usa Business Central.
    Los "id" de pasos y rutas NO deben cambiarse una vez publicados:
    son la clave con la que se guarda el progreso de cada usuario.
    Enlaces de Learn sin idioma: Microsoft redirige al idioma del usuario.
@@ -196,6 +200,82 @@ window.COPILOT_LEARNING = (function () {
       { id: 'h3', type: 'action', title: 'Acompaña a dos compañeros', task: 'Ayuda a dos compañeros a completar la ruta "Fundamentos de Copilot".' },
       { id: 'h4', type: 'action', title: 'Mantén tu expediente de Learn actualizado', task: 'Comprueba que tu enlace de expediente de Learn está en "Mi perfil".', profile: true }
     ]
+  },
+
+  /* ================= ITINERARIO BUSINESS CENTRAL (track: 'bc') =================
+     No cuenta para el nivel de Copilot: tiene su propio progreso.
+     level aquí = etapa (1 Onboarding · 2 Copilot en BC · 3 Por área). */
+  {
+    id: 'bc-esencial', track: 'bc', level: 1, minutes: 180, audience: { bc: true }, title: 'Business Central esencial',
+    summary: 'Tu onboarding en el ERP: Área de trabajo, búsquedas, listas, filtros, vistas y documentos sin perderte.',
+    tip: 'Alt+Q abre "Dime qué desea hacer": escribe "pedidos venta" o "movimientos cliente" y llegas en un segundo.',
+    steps: [
+      { id: 'be1', type: 'learn', title: 'Ruta: Trabajar con la interfaz de usuario de Business Central', url: L + 'paths/work-with-user-interface-dynamics-365-business-central/', minutes: 150 },
+      { id: 'be2', type: 'hub', title: 'Business Central sin perderte: tus primeros días', post: 'bc-primeros-pasos', minutes: 7 },
+      { id: 'be3', type: 'practice', title: 'Personaliza tu espacio de trabajo', task: 'Comprueba que tu Área de trabajo es la de tu puesto, guarda una vista filtrada de la lista que más usas (p. ej. "Mis pedidos pendientes") y añádela a favoritos.' },
+      { id: 'be4', type: 'quiz', title: 'Comprobación', question: 'Necesitas abrir una página de Business Central que no está en tu menú. ¿Qué haces?',
+        options: ['Pido a IT que la añada a mi menú', 'Pulso Alt+Q (Dime qué desea hacer) y escribo su nombre', 'Exporto los datos a Excel'], answer: 1,
+        hint: 'La búsqueda "Dime qué desea hacer" (Alt+Q o la lupa) encuentra páginas, informes y acciones a las que tienes permiso.' }
+    ]
+  },
+  {
+    id: 'bc-copilot', track: 'bc', level: 2, minutes: 60, audience: { bc: true }, title: 'Copilot en Business Central',
+    summary: 'Chat con tus datos del ERP, resúmenes de registros, modo análisis en lenguaje natural y buenas prácticas.',
+    tip: 'Copilot en Business Central solo ve los datos que tú puedes ver con tus permisos: pregunta con confianza, revisa siempre.',
+    steps: [
+      { id: 'bp1', type: 'doc', title: 'Microsoft Learn: Preguntas frecuentes de Copilot en Business Central', url: 'https://learn.microsoft.com/dynamics365/business-central/copilot-overview', minutes: 15 },
+      { id: 'bp2', type: 'hub', title: 'Copilot en Business Central: funciones y prompts por área', post: 'copilot-business-central', minutes: 8 },
+      { id: 'bp3', type: 'practice', title: 'Pregunta al chat de Copilot por tus datos', prompt: 'copilot-business-central-1', task: 'Abre Copilot (icono de la barra superior de Business Central) y adapta la pregunta a un cliente, proveedor o artículo real.' },
+      { id: 'bp4', type: 'practice', title: 'Crea un análisis con lenguaje natural', prompt: 'copilot-business-central-3', task: 'En una lista (ventas, movimientos, stock), activa el modo análisis y pide a Copilot el diseño que necesitas.' },
+      { id: 'bp5', type: 'quiz', title: 'Comprobación', question: 'Preguntas a Copilot en Business Central por las ventas de un cliente. ¿Con qué datos responde?',
+        options: ['Con todos los datos de la empresa, aunque no tengas permiso', 'Solo con los datos de Business Central a los que tú tienes acceso', 'Con información pública de internet sobre ese cliente'], answer: 1,
+        hint: 'Copilot respeta tus permisos de Business Central. Si una función no aparece, pide a IT que revise la página "Funciones de Copilot y agentes".' }
+    ]
+  },
+  {
+    id: 'bc-finanzas', track: 'bc', level: 3, minutes: 120, audience: { bc: true, depts: ['finanzas'] }, title: 'Business Central para Finanzas',
+    summary: 'Diarios, pagos, conciliación bancaria con Copilot, saldos vencidos y facturas de proveedor.',
+    tip: 'En la conciliación bancaria, deja que Copilot proponga casaciones y revisa solo las dudosas.',
+    steps: [
+      { id: 'bf1', type: 'learn', title: 'Ruta: Procesar operaciones financieras en Business Central', url: L + 'paths/process-financial-operations-business-central/', minutes: 90 },
+      { id: 'bf2', type: 'practice', title: 'Concilia el banco con ayuda de Copilot', task: 'En una conciliación bancaria real, usa "Conciliar con Copilot" y revisa las propuestas antes de registrar.' },
+      { id: 'bf3', type: 'practice', title: 'Resumen de saldos vencidos por cliente', prompt: 'copilot-business-central-4', task: 'Pregunta al chat de Copilot por los clientes con importes vencidos y compáralo con tu informe de antigüedad.' },
+      { id: 'bf4', type: 'action', title: 'Valora con IT el agente de facturas de proveedor', task: 'Revisa con IT si el agente de cuentas a pagar (Payables Agent) o la lectura de facturas en PDF con documentos electrónicos están disponibles para vuestro país e idioma, y si os encajan.' }
+    ]
+  },
+  {
+    id: 'bc-comercial', track: 'bc', level: 3, minutes: 100, audience: { bc: true, depts: ['comercial'] }, title: 'Business Central para Comercial',
+    summary: 'Ofertas y pedidos de venta, precios y descuentos, fichas de cliente resumidas y textos de producto con Copilot.',
+    tip: 'Antes de una visita, pide a Copilot el resumen de la ficha del cliente: pedidos abiertos, saldo y últimas ventas.',
+    steps: [
+      { id: 'bk1', type: 'learn', title: 'Ruta: Vender artículos y servicios con Business Central', url: L + 'paths/sell-items-services-dynamics-365-business-central/', minutes: 70 },
+      { id: 'bk2', type: 'practice', title: 'Resumen del cliente antes de la visita', prompt: 'copilot-business-central-5', task: 'Abre la ficha de un cliente que visites esta semana y usa "Resumir con Copilot" o la pregunta del chat.' },
+      { id: 'bk3', type: 'practice', title: 'Textos de producto para la tienda online', task: 'En la ficha de un artículo, usa "Sugerir texto de marketing con Copilot", ajusta tono y longitud y revisa materiales, tallas y colores antes de guardar.' },
+      { id: 'bk4', type: 'action', title: 'Conoce el agente de pedidos de venta', task: 'Pregunta a IT si el agente de pedidos de venta (Sales Order Agent) está disponible para vuestro país e idioma, y qué solicitudes de clientes por correo podría preparar como borrador para tu revisión.' }
+    ]
+  },
+  {
+    id: 'bc-operaciones', track: 'bc', level: 3, minutes: 100, audience: { bc: true, depts: ['operaciones'] }, title: 'Business Central para Operaciones',
+    summary: 'Artículos y variantes (talla/color), inventario, compras y análisis de stock con Copilot.',
+    tip: 'Para ver el stock por talla y color, usa el modo análisis agrupando por variante y almacén.',
+    steps: [
+      { id: 'bo1', type: 'learn', title: 'Ruta: Introducción a la gestión de inventario en Business Central', url: L + 'paths/get-started-inventory-management/', minutes: 75 },
+      { id: 'bo2', type: 'practice', title: 'Stock por variante con el modo análisis', prompt: 'copilot-business-central-6', task: 'En "Movimientos de producto" o en la lista de artículos, pide el análisis a Copilot y guárdalo como pestaña.' },
+      { id: 'bo3', type: 'practice', title: 'Compras que llegan esta semana', prompt: 'copilot-business-central-2', task: 'Pregunta al chat de Copilot por los pedidos de compra pendientes de recibir y contrástalo con la planificación del almacén.' },
+      { id: 'bo4', type: 'practice', title: 'Sustitutos cuando falta stock', task: 'En un artículo sin existencias, prueba "Sugerir sustitutos con Copilot" (si está activo) y valida la propuesta con Comercial.' }
+    ]
+  },
+  {
+    id: 'bc-m365', track: 'bc', level: 3, minutes: 45, audience: { bc: true }, title: 'Business Central con Excel, Teams y Copilot',
+    summary: 'Lleva los datos del ERP a Excel con Copilot y comparte registros en Teams sin copiar y pegar.',
+    tip: 'Guarda en OneDrive lo que abras en Excel desde Business Central: así Copilot en Excel puede analizarlo.',
+    steps: [
+      { id: 'bm1', type: 'practice', title: 'Analiza una lista de BC con Copilot en Excel', prompt: 'copilot-business-central-7', task: 'Usa "Abrir en Excel" en una lista, guarda el archivo en OneDrive y lanza el prompt.' },
+      { id: 'bm2', type: 'practice', title: 'Comparte un registro en Teams', task: 'Copia el enlace de un pedido o cliente de Business Central y pégalo en un chat de Teams: se mostrará como tarjeta con los datos clave para quien tenga permiso.' },
+      { id: 'bm3', type: 'quiz', title: 'Comprobación', question: 'Abres en Excel una lista de Business Central y Copilot no puede analizarla. ¿Qué falta?',
+        options: ['Guardar el archivo en OneDrive o SharePoint', 'Volver a registrar los documentos en BC', 'Pedir una licencia de Business Central adicional'], answer: 0,
+        hint: 'Copilot en Excel trabaja con archivos guardados en la nube (OneDrive o SharePoint) con Autoguardado.' }
+    ]
   }
   ];
 
@@ -203,18 +283,25 @@ window.COPILOT_LEARNING = (function () {
     { title: 'Microsoft Adoption: guías de Copilot por rol (usuario, champion, líder, IT)', url: 'https://adoption.microsoft.com/copilot/', note: 'Materiales oficiales de adopción y formación.' },
     { title: 'Curso: Introducción a Microsoft 365 Copilot (3 horas)', url: L + 'courses/get-started-microsoft-365-copilot-3hr', note: 'Curso guiado de iniciación.' },
     { title: 'Curso MS-4018: Redactar, analizar y presentar con Microsoft Copilot', url: L + 'courses/ms-4018', note: 'Versión de curso (1 día) de la ruta oficial.' },
+    { title: 'Business Central: catálogo de formación para usuarios de negocio', url: 'https://learn.microsoft.com/dynamics365/business-central/readiness/readiness-learning-bus-users', note: 'Rutas de Learn por proceso: ventas, compras, inventario y finanzas.' },
+    { title: 'Business Central: configurar Copilot y agentes', url: 'https://learn.microsoft.com/dynamics365/business-central/enable-ai', note: 'Para IT: qué funciones activar y quién puede usarlas.' },
     { title: 'Cómo compartir tu expediente de Microsoft Learn', url: 'https://learn.microsoft.com/credentials/certifications/view-share-transcript', note: 'Necesario para que Formación vea tus logros en Learn.' }
   ];
 
   /* Una ruta aplica a un perfil si su "audience" (roles/depts) lo incluye; sin audience, aplica a todos */
+  /* ¿Usa Business Central? Lo indica el perfil (bc: 'si'|'no'); si no lo ha indicado, se deduce del área */
+  const BC_DEPTS = ['finanzas', 'operaciones', 'comercial'];
+  const usesBC = p => !!p && (p.bc === 'si' || (!p.bc && BC_DEPTS.includes(p.dept)));
   function applies(item, profile) {
     const a = item.audience; if (!a) return true;
     const p = profile || {};
+    if (a.bc && !usesBC(p)) return false;
     if (a.roles && !a.roles.includes(p.role)) return false;
     if (a.depts && !a.depts.includes(p.dept)) return false;
     return true;
   }
-  const routesFor = profile => ROUTES.filter(r => applies(r, profile));
+  /* track: 'copilot' (por defecto), 'bc' o 'all' */
+  const routesFor = (profile, track) => ROUTES.filter(r => (track === 'all' || (r.track || 'copilot') === (track || 'copilot')) && applies(r, profile));
   function routeDone(route, done) { return route.steps.every(s => done[route.id + ':' + s.id]); }
   function routePct(route, done) { return route.steps.filter(s => done[route.id + ':' + s.id]).length / route.steps.length; }
   /* Nivel alcanzado = el mayor N tal que todas las rutas (de su perfil) de los niveles 1..N están completas */
@@ -225,12 +312,13 @@ window.COPILOT_LEARNING = (function () {
     }
     return lvl;
   }
-  function totalPct(done, profile) {
-    const rs = routesFor(profile);
+  function totalPct(done, profile, track) {
+    const rs = routesFor(profile, track);
     const all = rs.reduce((t, r) => t + r.steps.length, 0);
     const ok = rs.reduce((t, r) => t + r.steps.filter(s => done[r.id + ':' + s.id]).length, 0);
     return all ? ok / all : 0;
   }
 
-  return { LEVELS, ROUTES, MORE, applies, routesFor, routeDone, routePct, levelOf, totalPct };
+  const BC_STAGES = { 1: 'Onboarding', 2: 'Copilot en BC', 3: 'Tu área' };
+  return { LEVELS, ROUTES, MORE, BC_STAGES, usesBC, applies, routesFor, routeDone, routePct, levelOf, totalPct };
 })();

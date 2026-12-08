@@ -22,7 +22,8 @@ window.COPILOT_DATA = (function () {
     comercial:   { name: 'Comercial',            color: '#E0703F', icon: '🤝' },
     operaciones: { name: 'Operaciones',          color: '#B23A3A', icon: '🏭' },
     marketing:   { name: 'Marketing',            color: '#D9A441', icon: '📣' },
-    digital:     { name: 'Digital',              color: '#3A6FD8', icon: '💻' }
+    digital:     { name: 'Digital',              color: '#3A6FD8', icon: '💻' },
+    bc:          { name: 'Business Central',     color: '#0E7C86', icon: '🧾' }
   };
 
   const POSTS = [
@@ -694,6 +695,63 @@ Diseña un plan de adopción de Microsoft 365 Copilot de 6 meses para una empres
       P('Medir el impacto', 'Excel', '2 h/mes', `
 Con los datos de uso de Copilot del informe de uso de Microsoft 365 / panel de Copilot Analytics (usuarios activos por aplicación y departamento) y la encuesta interna de horas ahorradas, calcula la adopción por departamento, la evolución mensual, las horas ahorradas estimadas y el retorno aproximado de las licencias. Señala los departamentos que necesitan refuerzo de formación.`),
       ['tip', 'Pide a IT el acceso al panel de <b>Copilot Analytics</b> (Viva Insights) o al informe de uso de Copilot del Centro de administración para medir la adopción real.']
+    ]
+  },
+  /* ===================================================================
+     BUSINESS CENTRAL (onboarding en el ERP y Copilot en Business Central)
+     =================================================================== */
+  {
+    id: 'bc-primeros-pasos',
+    dept: 'bc', level: 'Básico', minutes: 7, date: '2027-01-14',
+    apps: ['Business Central'],
+    title: 'Business Central sin perderte: tus primeros días',
+    summary: 'Área de trabajo, búsqueda Alt+Q, listas, filtros, vistas guardadas y los atajos que ahorran más clics.',
+    body: [
+      ['p', 'Business Central es nuestro ERP: pedidos, artículos y stock, compras, facturación y contabilidad viven aquí. Estos son los básicos para moverte con soltura desde el primer día.'],
+      ['h', '1. Tu Área de trabajo (Role Center)'],
+      ['p', 'Es la página de inicio y depende de tu perfil (ventas, compras, contabilidad, almacén…). Si no ves lo que necesitas, pide a IT que revise tu perfil y tus permisos antes de buscar caminos alternativos.'],
+      ['list', ['Las pilas muestran contadores clave: pedidos por enviar, facturas vencidas, documentos por aprobar.', 'Haz clic en una pila para abrir la lista ya filtrada.', 'Personaliza (Configuración ⚙ › Personalizar) para ocultar lo que no usas.']],
+      ['h', '2. Encuéntralo todo con Alt+Q'],
+      ['p', 'La lupa "Dime qué desea hacer" (Alt+Q) busca páginas, informes y acciones, y también datos. Escribe "pedidos venta", "movimientos proveedor" o el nombre de un cliente.'],
+      ['h', '3. Listas, filtros y vistas'],
+      ['steps', ['Abre una lista (p. ej. Pedidos de venta).', 'Pulsa el embudo y filtra (cliente, fecha, estado…).', 'Guarda el filtro como vista con un nombre claro: "Mis pedidos pendientes".', 'Usa el modo análisis para agrupar y totalizar sin salir de Business Central.']],
+      ['h', '4. Atajos que ahorran tiempo'],
+      ['list', ['Alt+Q: buscar · Alt+N: nuevo registro · Alt+F3: filtrar por el valor del campo seleccionado', '"Abrir en Excel" para análisis puntuales (guárdalo en OneDrive para usar Copilot)', 'Copia el enlace de un registro y pégalo en Teams: se muestra como tarjeta']],
+      ['h', '5. Artículos con tallas y colores'],
+      ['p', 'Las variantes de artículo recogen las combinaciones de talla y color. En stock, pedidos y análisis, filtra o agrupa por "Cód. variante" para ver el detalle por talla.'],
+      ['tip', 'Antes de pedir un informe a IT, prueba el modo análisis de la lista: muchas veces basta con agrupar y guardar la pestaña.'],
+      ['warn', 'Nunca compartas tu usuario ni uses el de un compañero: todo lo que se registra en Business Central queda a tu nombre y es auditable.']
+    ]
+  },
+  {
+    id: 'copilot-business-central',
+    dept: 'bc', level: 'Intermedio', minutes: 8, date: '2027-02-11',
+    apps: ['Business Central', 'Excel', 'Teams'],
+    title: 'Copilot en Business Central: funciones y prompts por área',
+    summary: 'Chat con tus datos, resúmenes de registros, modo análisis en lenguaje natural, conciliación bancaria, textos de producto y agentes.',
+    body: [
+      ['p', 'Copilot está integrado en Business Central. Responde con los datos a los que tú tienes permiso y propone borradores que siempre revisas antes de registrar. Las funciones activas dependen de vuestra versión, país e idioma, y de lo que IT haya habilitado en "Funciones de Copilot y agentes".'],
+      ['h', 'Funciones que más tiempo ahorran'],
+      ['list', ['Chat con Copilot: preguntas en lenguaje natural sobre clientes, pedidos, artículos o proveedores, y navegación a la página correcta.', 'Resumir con Copilot: dos o tres viñetas de una ficha de cliente, artículo o pedido.', 'Asistente del modo análisis: describes la tabla que quieres y Copilot propone agrupaciones y totales.', 'Conciliación bancaria con Copilot: propone casaciones de movimientos que no coinciden exactamente.', 'Texto de marketing de artículos: descripciones para la tienda online a partir de sus atributos.', 'Sugerencias de artículos sustitutos y de líneas de venta (según el idioma disponible).', 'Agentes: el de pedidos de venta prepara borradores a partir de correos de clientes y el de cuentas a pagar, borradores de facturas de proveedor. Siempre con revisión humana.']],
+      ['h', 'Prompts para Copilot en Business Central'],
+      P('Todo sobre un cliente en una pregunta', 'Copilot en Business Central', '10 min', `
+¿Qué pedidos de venta tiene abiertos el cliente [nombre], con fecha de envío, importe y estado? Indica también su saldo pendiente y si tiene facturas vencidas.`),
+      P('Compras que llegan esta semana', 'Copilot en Business Central', '15 min', `
+Muéstrame los pedidos de compra pendientes de recibir con fecha prevista de recepción entre [fecha inicio] y [fecha fin], agrupados por proveedor, con artículos y cantidades pendientes.`),
+      P('Modo análisis en lenguaje natural', 'Business Central · modo análisis', '20 min', `
+Agrupa por [cliente / artículo / vendedor] y por mes, muestra la suma de importe y de cantidad, y ordena de mayor a menor importe. Filtra solo [año en curso / temporada].`),
+      P('Clientes con importes vencidos', 'Copilot en Business Central', '20 min', `
+¿Qué clientes tienen importes vencidos hace más de [30] días? Dame cliente, importe vencido, factura más antigua y días de retraso, ordenado por importe.`),
+      P('Preparar una visita comercial', 'Copilot en Business Central', '15 min', `
+Resume la situación del cliente [nombre]: ventas de los últimos [12] meses frente al año anterior, artículos más comprados, pedidos abiertos, saldo pendiente y cualquier incidencia que deba saber antes de visitarlo.`),
+      P('Stock por talla y color', 'Business Central · modo análisis', '20 min', `
+Muestra el inventario disponible del artículo [código o familia] agrupado por variante (talla y color) y por almacén, con la cantidad disponible y la cantidad en pedidos de venta pendientes.`),
+      P('Analiza en Excel lo que exportas de Business Central', 'Copilot en Excel', '30 min', `
+Analiza esta tabla exportada de Business Central: identifica los 10 [clientes/artículos] con más [ventas/stock], la variación frente al periodo anterior y los valores atípicos, y crea un gráfico de barras con el resumen. Explica las conclusiones en 5 viñetas.`),
+      ['h', 'Por área'],
+      ['list', ['Finanzas: conciliación bancaria con Copilot, saldos vencidos por chat y facturas de proveedor con el agente de cuentas a pagar o los documentos electrónicos (si están disponibles).', 'Comercial: resumen del cliente antes de cada visita, pedidos abiertos, textos de producto para la web y agente de pedidos de venta.', 'Operaciones: stock por variante y almacén, compras pendientes de recibir y sustitutos cuando falta stock.']],
+      ['tip', 'Si no ves el icono de Copilot o una función concreta, no es un fallo tuyo: pide a IT que revise "Funciones de Copilot y agentes" y la disponibilidad para nuestro país e idioma.'],
+      ['warn', 'Copilot propone, tú decides: revisa importes, cantidades y cuentas antes de registrar cualquier documento.']
     ]
   }
   ];

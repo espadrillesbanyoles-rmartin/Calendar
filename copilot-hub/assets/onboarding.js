@@ -2,7 +2,9 @@
    Portal de formación · Onboarding IT por área y rol
    -------------------------------------------------------------------------
    CONFIG: enlaces internos que IT debe rellenar una sola vez.
-   Cada tarea puede tener "audience": { roles: ['staff'|'director'], depts: [...] }.
+   Cada tarea puede tener "audience": { roles: ['staff'|'director'], depts: [...], bc: true }.
+   bc: true → solo para quien usa Business Central (perfil "Uso Business Central";
+   si no lo ha indicado, por defecto Finanzas, Operaciones y Comercial).
    Sin audience, la tarea aplica a todo el mundo.
    Los "id" no deben cambiarse una vez publicados (clave del progreso).
    ========================================================================= */
@@ -77,9 +79,15 @@ window.COPILOT_ONBOARDING = (function () {
     { id: 'planner', phase: 'semana1', minutes: 15, audience: { roles: ['staff'] }, title: 'Organiza tus tareas con Planner y To Do',
       why: 'Las tareas asignadas en reuniones y en Teams se centralizan en un solo sitio.',
       steps: ['Abre "Planner" en Teams y revisa los planes de tu equipo.', 'Marca correos como tarea con la bandera: aparecerán en To Do.', 'Revisa tus tareas cada mañana.'] },
-    { id: 'erp', phase: 'semana1', minutes: 30, audience: { depts: ['finanzas', 'operaciones', 'comercial'] }, title: 'Acceso al ERP',
+    { id: 'erp', phase: 'semana1', minutes: 30, audience: { bc: true }, title: 'Acceso al ERP',
       why: 'El ERP es el sistema de referencia para pedidos, stock, facturación y contabilidad.',
       steps: ['Comprueba con IT que tienes el usuario y los permisos de tu puesto.', 'Configura tu Área de trabajo y tus listas favoritas.', 'Pide a tu responsable los procedimientos de tu área.', 'Pregunta qué funciones de Copilot están activas en el ERP.'], erp: true },
+    { id: 'bc-esencial', phase: 'semana1', minutes: 180, audience: { bc: true }, title: 'Business Central esencial: muévete con soltura', route: 'bc-esencial',
+      why: 'Saber buscar, filtrar y guardar vistas evita errores y te ahorra muchos clics cada día.',
+      steps: ['Haz la ruta "Business Central esencial" en Aprende (incluye la ruta oficial de Microsoft Learn).', 'Guarda tus vistas y favoritos de las listas que más usas.', 'Apunta las dudas para la revisión con tu responsable.'] },
+    { id: 'bc-permisos', phase: 'semana1', minutes: 10, audience: { bc: true }, title: 'Business Central: revisa tu perfil y permisos',
+      why: 'Con el perfil correcto verás tu Área de trabajo y solo los datos y acciones de tu puesto.',
+      steps: ['Comprueba en Mi configuración que tu Rol, empresa y región (España) son correctos.', 'Si te falta una página o acción, pídela a IT por el portal de soporte indicando para qué la necesitas.', 'Configura las notificaciones y, si trabajas en movilidad, instala la app de Business Central en el móvil.'] },
     { id: 'powerbi', phase: 'semana1', minutes: 20, audience: { roles: ['director'] }, title: 'Cuadros de mando de tu área (Power BI)',
       why: 'Tendrás los indicadores de tu área actualizados sin pedir informes manuales.',
       steps: ['Pide a Digital/IT acceso a los informes de tu área.', 'Añade los informes clave a Favoritos y suscríbete por correo a los semanales.', 'Ancla el informe principal como pestaña en el canal de Teams de tu equipo.'] },
@@ -109,6 +117,9 @@ window.COPILOT_ONBOARDING = (function () {
     { id: 'nivel1', phase: 'mes1', minutes: 120, title: 'Completa el Nivel 1 del itinerario de Copilot', level: 1,
       why: 'Con los fundamentos, los prompts y la seguridad cubiertos, empezarás a ahorrar tiempo de verdad.',
       steps: ['Completa las tres rutas del Nivel 1 en Aprende.'] },
+    { id: 'bc-copilot', phase: 'mes1', minutes: 60, audience: { bc: true }, title: 'Usa Copilot en Business Central', route: 'bc-copilot',
+      why: 'El chat, los resúmenes y el modo análisis con Copilot te dan respuestas del ERP en segundos.',
+      steps: ['Completa la ruta "Copilot en Business Central".', 'Prueba al menos un prompt con datos reales de tu trabajo.', 'Si no ves Copilot, avisa a IT.'] },
     { id: 'revision', phase: 'mes1', minutes: 30, audience: { roles: ['staff'] }, title: 'Revisión del primer mes con tu responsable',
       why: 'Es el momento de resolver accesos pendientes y dudas de herramientas.',
       steps: ['Repasa con tu responsable esta lista de tareas.', 'Abre una petición a IT para cualquier acceso que falte.'] },
@@ -123,6 +134,7 @@ window.COPILOT_ONBOARDING = (function () {
   const applies = (t, p) => {
     const a = t.audience; if (!a) return true;
     p = p || {};
+    if (a.bc && !(p.bc === 'si' || (!p.bc && ['finanzas', 'operaciones', 'comercial'].includes(p.dept)))) return false;
     if (a.roles && !a.roles.includes(p.role)) return false;
     if (a.depts && !a.depts.includes(p.dept)) return false;
     return true;
