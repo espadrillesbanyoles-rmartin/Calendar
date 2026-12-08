@@ -79,7 +79,10 @@
         const isAdmin = (clientPrincipal.userRoles || []).includes('admin');
         el.innerHTML = `${isAdmin ? '<a href="/admin.html">📈 Admin</a>' : ''}<span>👤 ${esc(clientPrincipal.userDetails)}</span><a href="/.auth/logout?post_logout_redirect_uri=/">Salir</a>`;
       }
-    } catch (e) { /* en local o sin SWA: no se muestra usuario */ }
+    } catch (e) {
+      // Fuera de Azure (local / vista previa): enlace al panel con datos de ejemplo
+      el.innerHTML = '<a href="admin.html">📈 Admin (demo)</a>';
+    }
   }
   document.addEventListener('DOMContentLoaded', loadUser);
 
