@@ -39,6 +39,21 @@
       ]
     },
     {
+      "route": "/newsletter.html",
+      "allowedRoles": [
+        "admin"
+      ],
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "route": "/assets/newsletter.js",
+      "allowedRoles": [
+        "admin"
+      ]
+    },
+    {
       "route": "/formacion.html",
       "allowedRoles": [
         "formacion",

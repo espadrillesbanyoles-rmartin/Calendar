@@ -172,7 +172,7 @@
 
   function evChip(it, today) {
     const past = it.date <= today;
-    if (it.kind === 'nl') return `<a class="ev nl ${past ? 'past' : ''}" href="newsletter.html" title="Newsletter nº ${it.n}: ${esc(it.title)}">✉️ Nº ${it.n} · ${esc(it.title)}</a>`;
+    if (it.kind === 'nl') return `<a class="ev nl ${past ? 'past' : ''}" href="#/post/${it.featured}" title="Newsletter nº ${it.n}: ${esc(it.title)}">✉️ Nº ${it.n} · ${esc(it.title)}</a>`;
     const d = D.DEPTS[it.dept];
     return `<a class="ev ${past ? 'past' : ''}" style="--c:${d.color}" href="#/post/${it.id}" title="${esc(it.title)}">${d.icon} ${esc(it.title)}</a>`;
   }
@@ -204,7 +204,7 @@
       const what = it.kind === 'nl'
         ? `<span class="tag" style="--c:#1C2230">✉️ Newsletter nº ${it.n}</span>`
         : `<span class="tag" style="--c:${D.DEPTS[it.dept].color}">${D.DEPTS[it.dept].icon} ${esc(D.DEPTS[it.dept].name)}</span>`;
-      const link = it.kind === 'nl' ? 'newsletter.html' : '#/post/' + it.id;
+      const link = '#/post/' + (it.kind === 'nl' ? it.featured : it.id);
       return `<tr><td class="nw">${fmtDate(it.date)}</td><td>${what}</td><td><a href="${link}">${esc(it.title)}</a></td><td>${status}</td></tr>`;
     };
     view.innerHTML = `
@@ -237,7 +237,7 @@
     const ev = calItems().map(it => {
       const d = it.date.replace(/-/g, '');
       const title = it.kind === 'nl' ? `Newsletter Copilot Hub nº ${it.n}: ${it.title}` : `Copilot Hub · ${D.DEPTS[it.dept].name}: ${it.title}`;
-      const url = it.kind === 'nl' ? base + '/newsletter.html' : base + '/#/post/' + it.id;
+      const url = base + '/#/post/' + (it.kind === 'nl' ? it.featured : it.id);
       return ['BEGIN:VEVENT', `UID:${it.kind}-${it.id || it.n}@copilot-hub`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`,
         `SUMMARY:${escI(title)}`, `URL:${url}`, `DESCRIPTION:${escI(url)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n');
     });

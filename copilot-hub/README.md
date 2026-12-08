@@ -10,9 +10,9 @@ Sitio estático (HTML + JS, sin dependencias ni build) con API de Azure Function
 
 - **Blog** (`index.html`): 21 artículos — ruta de configuración, productividad transversal (Outlook, Teams) y 2 artículos por área: RRHH, Legal, Finanzas, Comercial, Operaciones, Marketing y Digital.
 - **Biblioteca de prompts** (`#/prompts`): ~95 prompts listos para copiar, filtrables por área. Lo que va entre `[corchetes]` lo rellena cada usuario.
-- **Calendario** (`#/calendario`): vista mensual con los artículos y las ediciones de la newsletter (publicados / programados) y botón "Añadir a Outlook" (.ics).
+- **Calendario** (`#/calendario`): vista mensual con los artículos y las ediciones de la newsletter (publicados / programados) y botón "Añadir a Outlook" (.ics). Cada edición de la newsletter enlaza a su artículo destacado.
 - **Panel de uso** (`admin.html`, solo rol `admin`): quién entra, tiempo de lectura por usuario y por contenido, prompts más copiados, actividad diaria, directores que aún no han entrado y exportación CSV.
-- **Newsletter** (`newsletter.html`): generador de la newsletter semanal con calendario editorial de 16 ediciones (martes, del 15/12/2026 al 30/03/2027). "Copiar para Outlook" copia el correo con formato; también se puede descargar el `.html`.
+- **Newsletter** (`newsletter.html`, solo rol `admin`): generador de la newsletter semanal con calendario editorial de 16 ediciones (martes, del 15/12/2026 al 30/03/2027). "Copiar para Outlook" copia el correo con formato; también se puede descargar el `.html`.
 
 ## Estructura
 
