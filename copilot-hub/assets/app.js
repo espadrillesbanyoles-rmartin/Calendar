@@ -129,12 +129,116 @@
     window.scrollTo(0, 0);
   }
 
+
+  /* ---------- Calendario de publicaciones ---------- */
+  const calState = { ym: null };
+  const pad = n => String(n).padStart(2, '0');
+  const localISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  function calItems() {
+    const items = D.POSTS.map(p => ({ date: p.date, kind: 'post', id: p.id, title: p.title, dept: p.dept }));
+    D.EDITIONS.forEach(e => items.push({ date: e.date, kind: 'nl', n: e.n, title: e.theme, featured: e.featured }));
+    return items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.kind === 'nl' ? -1 : 1));
+  }
+
+  function evChip(it, today) {
+    const past = it.date <= today;
+    if (it.kind === 'nl') return `<a class="ev nl ${past ? 'past' : ''}" href="newsletter.html" title="Newsletter nº ${it.n}: ${esc(it.title)}">✉️ Nº ${it.n} · ${esc(it.title)}</a>`;
+    const d = D.DEPTS[it.dept];
+    return `<a class="ev ${past ? 'past' : ''}" style="--c:${d.color}" href="#/post/${it.id}" title="${esc(it.title)}">${d.icon} ${esc(it.title)}</a>`;
+  }
+
+  function renderCalendar() {
+    const today = localISO(new Date());
+    const items = calItems();
+    if (!calState.ym) {
+      const next = items.find(i => i.date >= today) || items[items.length - 1];
+      calState.ym = next.date.slice(0, 7);
+    }
+    const [Y, M] = calState.ym.split('-').map(Number);
+    const first = new Date(Y, M - 1, 1);
+    const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7)); // lunes
+    const byDate = {};
+    items.forEach(i => (byDate[i.date] = byDate[i.date] || []).push(i));
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const iso = localISO(d), out = d.getMonth() !== M - 1;
+      if (i >= 35 && out) break;
+      cells += `<div class="day ${out ? 'out' : ''} ${iso === today ? 'today' : ''} ${(d.getDay() % 6 === 0) ? 'we' : ''}">
+        <span class="dn">${d.getDate()}</span>${(byDate[iso] || []).map(it => evChip(it, today)).join('')}</div>`;
+    }
+    const upcoming = items.filter(i => i.date >= today);
+    const published = items.filter(i => i.date < today);
+    const row = it => {
+      const status = it.date <= today ? '<span class="st ok">Publicado</span>' : '<span class="st prog">Programado</span>';
+      const what = it.kind === 'nl'
+        ? `<span class="tag" style="--c:#1C2230">✉️ Newsletter nº ${it.n}</span>`
+        : `<span class="tag" style="--c:${D.DEPTS[it.dept].color}">${D.DEPTS[it.dept].icon} ${esc(D.DEPTS[it.dept].name)}</span>`;
+      const link = it.kind === 'nl' ? 'newsletter.html' : '#/post/' + it.id;
+      return `<tr><td class="nw">${fmtDate(it.date)}</td><td>${what}</td><td><a href="${link}">${esc(it.title)}</a></td><td>${status}</td></tr>`;
+    };
+    view.innerHTML = `
+      <div class="cal-head">
+        <div><h1 style="margin:0;letter-spacing:-.02em">Calendario de publicaciones</h1>
+          <p style="color:var(--ink-soft);margin:4px 0 0">${upcoming.length} publicaciones programadas · ${published.length} ya publicadas. Artículos del blog y ediciones de la newsletter.</p></div>
+        <div class="cal-nav">
+          <button class="btn ghost sm" data-cal="-1" aria-label="Mes anterior">←</button>
+          <b>${MONTHS[M - 1]} ${Y}</b>
+          <button class="btn ghost sm" data-cal="1" aria-label="Mes siguiente">→</button>
+          <button class="btn ghost sm" data-cal="0">Hoy</button>
+          <button class="btn sm" id="ics">📅 Añadir a Outlook</button>
+        </div>
+      </div>
+      <div class="legend-row"><span class="ev nl">✉️ Newsletter</span>${Object.entries(D.DEPTS).map(([k, d]) => `<span class="ev" style="--c:${d.color}">${d.icon} ${esc(d.name)}</span>`).join('')}<span class="ev past">Publicado</span></div>
+      <div class="month">
+        ${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(n => `<div class="dow">${n}</div>`).join('')}
+        ${cells}
+      </div>
+      <div class="section-title">Próximas publicaciones</div>
+      <div class="scroll"><table class="cal">${upcoming.map(row).join('') || '<tr><td>No hay publicaciones programadas.</td></tr>'}</table></div>
+      ${published.length ? `<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Ya publicadas (${published.length})</summary>
+        <div class="scroll" style="margin-top:10px"><table class="cal">${published.slice().reverse().map(row).join('')}</table></div></details>` : ''}`;
+  }
+
+  function icsFile() {
+    const base = location.origin.startsWith('http') ? location.origin : '';
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const escI = s => s.replace(/[\;,]/g, m => '\\' + m);
+    const ev = calItems().map(it => {
+      const d = it.date.replace(/-/g, '');
+      const title = it.kind === 'nl' ? `Newsletter Copilot Hub nº ${it.n}: ${it.title}` : `Copilot Hub · ${D.DEPTS[it.dept].name}: ${it.title}`;
+      const url = it.kind === 'nl' ? base + '/newsletter.html' : base + '/#/post/' + it.id;
+      return ['BEGIN:VEVENT', `UID:${it.kind}-${it.id || it.n}@copilot-hub`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`,
+        `SUMMARY:${escI(title)}`, `URL:${url}`, `DESCRIPTION:${escI(url)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n');
+    });
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Copilot Hub//ES', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Copilot Hub', ...ev, 'END:VCALENDAR'].join('\r\n');
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-cal]');
+    if (b) {
+      const step = +b.dataset.cal;
+      if (step === 0) calState.ym = localISO(new Date()).slice(0, 7);
+      else { const [y, m] = calState.ym.split('-').map(Number); const d = new Date(y, m - 1 + step, 1); calState.ym = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+      renderCalendar();
+    }
+    if (e.target.closest('#ics')) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([icsFile()], { type: 'text/calendar' }));
+      a.download = 'copilot-hub-calendario.ics'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [a, b] = h.split('/');
     document.querySelectorAll('.nav a').forEach(n => n.classList.toggle('on',
       (n.dataset.r === 'blog' && (a === '' || a === 'dept' || a === 'post')) || n.dataset.r === a));
     if (a !== 'post') document.title = 'Copilot Hub · Tips para dirección';
+    if (a === 'calendario') return renderCalendar();
     if (a === 'post') return renderPost(b);
     if (a === 'prompts') return renderPrompts(b && D.DEPTS[b] ? b : null);
     if (a === 'dept' && D.DEPTS[b]) return renderHome(b);

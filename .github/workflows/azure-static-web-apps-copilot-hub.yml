@@ -28,6 +28,7 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: upload
           app_location: "copilot-hub"
+          api_location: "copilot-hub/api"
           output_location: ""
           skip_app_build: true
 

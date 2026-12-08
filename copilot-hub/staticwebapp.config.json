@@ -1,15 +1,67 @@
 {
   "$schema": "https://json.schemastore.org/staticwebapp.config.json",
   "routes": [
-    { "route": "/.auth/login/github", "statusCode": 404 },
-    { "route": "/.auth/login/twitter", "statusCode": 404 },
-    { "route": "/login", "redirect": "/.auth/login/aad?post_login_redirect_uri=/" },
-    { "route": "/logout", "redirect": "/.auth/logout?post_logout_redirect_uri=/" },
-    { "route": "/*", "allowedRoles": ["authenticated"] }
+    {
+      "route": "/.auth/login/github",
+      "statusCode": 404
+    },
+    {
+      "route": "/.auth/login/twitter",
+      "statusCode": 404
+    },
+    {
+      "route": "/login",
+      "redirect": "/.auth/login/aad?post_login_redirect_uri=/"
+    },
+    {
+      "route": "/logout",
+      "redirect": "/.auth/logout?post_logout_redirect_uri=/"
+    },
+    {
+      "route": "/admin.html",
+      "allowedRoles": [
+        "admin"
+      ],
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "route": "/assets/admin.js",
+      "allowedRoles": [
+        "admin"
+      ]
+    },
+    {
+      "route": "/api/stats",
+      "allowedRoles": [
+        "admin"
+      ]
+    },
+    {
+      "route": "/api/*",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/*",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    }
   ],
   "responseOverrides": {
-    "401": { "redirect": "/.auth/login/aad?post_login_redirect_uri=.referrer", "statusCode": 302 },
-    "404": { "rewrite": "/404.html" }
+    "401": {
+      "redirect": "/.auth/login/aad?post_login_redirect_uri=.referrer",
+      "statusCode": 302
+    },
+    "404": {
+      "rewrite": "/404.html"
+    },
+    "403": {
+      "rewrite": "/403.html"
+    }
   },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",
@@ -17,5 +69,10 @@
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
   },
-  "mimeTypes": { ".json": "application/json" }
+  "mimeTypes": {
+    ".json": "application/json"
+  },
+  "platform": {
+    "apiRuntime": "node:20"
+  }
 }

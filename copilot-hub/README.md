@@ -4,6 +4,8 @@ Sitio estático (HTML + JS, sin dependencias ni build) desplegado como **Azure S
 
 - **Blog** (`index.html`): 21 artículos — ruta de configuración, productividad transversal (Outlook, Teams) y 2 artículos por área: RRHH, Legal, Finanzas, Comercial, Operaciones, Marketing y Digital.
 - **Biblioteca de prompts** (`#/prompts`): ~95 prompts listos para copiar, filtrables por área. Lo que va entre `[corchetes]` lo rellena cada usuario.
+- **Calendario** (`#/calendario`): vista mensual con los artículos y las ediciones de la newsletter (publicados / programados) y botón "Añadir a Outlook" (.ics).
+- **Panel de uso** (`admin.html`, solo rol `admin`): quién entra, tiempo de lectura por usuario y por contenido, prompts más copiados, actividad diaria, directores que aún no han entrado y exportación CSV.
 - **Newsletter** (`newsletter.html`): generador de la newsletter semanal con calendario editorial de 16 ediciones (martes, del 15/12/2026 al 30/03/2027). "Copiar para Outlook" copia el correo con formato; también se puede descargar el `.html`.
 
 ## Estructura
@@ -12,10 +14,14 @@ Sitio estático (HTML + JS, sin dependencias ni build) desplegado como **Azure S
 copilot-hub/
 ├── index.html                  Blog (rutas: #/, #/dept/<área>, #/post/<id>, #/prompts)
 ├── newsletter.html             Generador de newsletter + calendario editorial
-├── 404.html
-├── staticwebapp.config.json    Autenticación Entra ID, cabeceras de seguridad
+├── admin.html                  Panel de uso (rol admin)
+├── 404.html  403.html
+├── staticwebapp.config.json    Autenticación Entra ID, rol admin, cabeceras de seguridad
+├── api/                        Azure Functions (Node 20): /api/track y /api/stats
 └── assets/
     ├── data.js                 ← TODO el contenido: artículos, prompts y ediciones
+    ├── track.js                Registro de visitas, tiempo activo y copias
+    ├── admin.js  admin.css     Panel de uso
     ├── common.js  app.js  newsletter.js  styles.css
 ```
 
@@ -39,6 +45,26 @@ Haz push a `main` y el workflow lo publica en 1-2 minutos.
    - GitHub → Settings → Secrets and variables → Actions → nuevo secreto `AZURE_STATIC_WEB_APPS_API_TOKEN`.
 3. (Opcional) **Dominios personalizados** → p. ej. `copilot.tuempresa.com`.
 4. En el generador de newsletter, pon esa URL en "URL del blog" para que los enlaces del correo apunten bien.
+
+## Analítica de uso y panel de administración
+
+**Qué se registra** (`assets/track.js`): visitas a cada página, **tiempo activo** (solo con la pestaña visible y actividad en el último minuto) y prompts copiados. El usuario lo identifica el servidor a partir de la sesión de Entra ID; el navegador no envía el correo.
+
+**Dónde se guarda**: Azure Table Storage, tabla `copilothubevents` (una fila por evento, partición por día). Coste prácticamente nulo para este volumen.
+
+### Configuración (una vez)
+1. Crea una **cuenta de almacenamiento** (Storage account, StorageV2, LRS) en el mismo grupo de recursos.
+2. Copia su **cadena de conexión** (Claves de acceso) y, en la Static Web App → **Configuración → Variables de entorno**, añade `STORAGE_CONNECTION_STRING` con ese valor.
+3. Asígnate el rol **admin**: Static Web App → **Administración de roles → Invitar** → proveedor *Microsoft Entra ID*, tu correo, rol `admin`. Abre el enlace de invitación con tu cuenta. (Con el plan Standard y registro propio también puedes asignar roles por grupo de Entra ID.)
+4. Entra en `https://<tu-app>/admin.html` (también aparece el enlace **📈 Admin** en la barra superior cuando tienes el rol).
+
+`/admin.html`, `/assets/admin.js` y `/api/stats` exigen el rol `admin` en `staticwebapp.config.json`, y la API lo vuelve a comprobar. Sin la API (local o vista previa) el panel muestra **datos de ejemplo** claramente marcados.
+
+### Protección de datos
+Se trata de datos personales de empleados (RGPD). Antes de activarlo:
+- Informa a los usuarios (la web ya muestra un aviso en el pie; enlázalo a vuestra política interna) y valida la base legitimadora con Legal/DPO.
+- Define un plazo de conservación (p. ej. 12 meses) y borra particiones antiguas de la tabla periódicamente.
+- Limita el rol `admin` a las personas estrictamente necesarias.
 
 ## Acceso solo para la empresa (Entra ID)
 

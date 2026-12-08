@@ -1,0 +1,45 @@
+.muted { color: var(--ink-soft); }
+.small { font-size: 12.5px; font-weight: 400; }
+.adm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.adm-head h1 { margin: 0; letter-spacing: -.02em; }
+.adm-head p { margin: 4px 0 0; }
+.range { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.range input[type=date] { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 13px; background: #fff; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: #fff; }
+.seg button { border: 0; background: transparent; padding: 7px 12px; font: 600 13px inherit; font-family: inherit; cursor: pointer; color: var(--ink-soft); }
+.seg button.on { background: var(--ink); color: #fff; }
+.banner { border-radius: 10px; padding: 11px 15px; margin-bottom: 14px; font-size: 14px; }
+.banner.demo { background: #FFF3C4; color: #6B5300; }
+.banner.err { background: #FBE9E9; color: #B23A3A; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.kpi span { font-size: 12.5px; color: var(--ink-soft); }
+.kpi b { display: block; font-size: 28px; letter-spacing: -.02em; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+.kpi small { font-size: 12px; color: var(--ink-soft); }
+.box2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; min-width: 0; }
+.box2 h2 { font-size: 16px; margin: 0 0 12px; letter-spacing: -.01em; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+.cols > .box2 { margin-bottom: 16px; }
+.daily { display: flex; align-items: flex-end; gap: 3px; height: 170px; padding-top: 18px; }
+.daily .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; position: relative; }
+.daily .bar { width: 100%; max-width: 34px; background: #3A6FD8; border-radius: 4px 4px 0 0; min-height: 2px; }
+.daily .col.we .bar { background: #9DB7EC; }
+.daily .u { font-size: 10.5px; color: var(--ink-soft); margin-bottom: 2px; }
+.daily .d { font-size: 10px; color: var(--ink-soft); margin-top: 4px; white-space: nowrap; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.t th { text-align: left; font-size: 12px; color: var(--ink-soft); font-weight: 700; padding: 7px 8px; border-bottom: 2px solid var(--line); cursor: pointer; white-space: nowrap; user-select: none; }
+table.t th.num, table.t td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.t td { padding: 8px; border-bottom: 1px solid var(--line); }
+table.t tbody tr:hover td { background: #F7F8F5; }
+table.t tr.sel td { background: #EAF1FB; }
+table.t tr.click { cursor: pointer; }
+.hbar { display: grid; grid-template-columns: 130px minmax(0, 1fr) 70px; gap: 10px; align-items: center; margin: 7px 0; font-size: 13.5px; }
+.hbar .track { background: var(--bg); border-radius: 6px; height: 14px; overflow: hidden; }
+.hbar .fill { height: 100%; border-radius: 6px; }
+.hbar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+.recent { max-height: 420px; overflow: auto; font-size: 13px; }
+.recent div { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+.recent time { color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#expected { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 13px; margin-bottom: 10px; resize: vertical; }
+.dot2 { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .hbar { grid-template-columns: 100px minmax(0,1fr) 60px; } }

@@ -8,9 +8,10 @@
 
   // Todos los prompts de todos los artículos, con referencia a su artículo
   const ALL_PROMPTS = [];
-  D.POSTS.forEach(post => post.body.forEach(b => {
-    if (b[0] === 'prompt') ALL_PROMPTS.push(Object.assign({ post, id: post.id + '-' + ALL_PROMPTS.length }, b[1]));
-  }));
+  // id estable = <id del artículo>-<nº de prompt dentro del artículo> (no cambia al añadir otros artículos)
+  D.POSTS.forEach(post => { let k = 0; post.body.forEach(b => {
+    if (b[0] === 'prompt') ALL_PROMPTS.push(Object.assign({ post, id: post.id + '-' + (++k) }, b[1]));
+  }); });
   const PROMPT_TEXT = {};
   ALL_PROMPTS.forEach(p => { PROMPT_TEXT[p.id] = p.text; });
 
@@ -75,7 +76,8 @@
       if (!r.ok) throw 0;
       const { clientPrincipal } = await r.json();
       if (clientPrincipal) {
-        el.innerHTML = `<span>👤 ${esc(clientPrincipal.userDetails)}</span><a href="/.auth/logout?post_logout_redirect_uri=/">Salir</a>`;
+        const isAdmin = (clientPrincipal.userRoles || []).includes('admin');
+        el.innerHTML = `${isAdmin ? '<a href="/admin.html">📈 Admin</a>' : ''}<span>👤 ${esc(clientPrincipal.userDetails)}</span><a href="/.auth/logout?post_logout_redirect_uri=/">Salir</a>`;
       }
     } catch (e) { /* en local o sin SWA: no se muestra usuario */ }
   }
