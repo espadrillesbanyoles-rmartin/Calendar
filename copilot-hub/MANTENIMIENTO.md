@@ -45,3 +45,8 @@ Acciones: rehacer las rutas con valoración < 3,5; crear rutas para lo que más 
 
 - Revisa las novedades de Copilot y agentes de Business Central (notas de la versión en Microsoft Learn y Copilot Roadmap) y actualiza el artículo `copilot-business-central` y las rutas `bc-*`.
 - Confirma con IT qué funciones están activas en vuestro entorno (página *Funciones de Copilot y agentes*) y su disponibilidad para España y español.
+
+## Fuentes de prompts
+
+- Revisa cada mes los recursos nuevos de [CopilotTips](https://www.copilottips.com/blog) y de Microsoft (Galería de prompts de Copilot).
+- No copies los prompts tal cual: adáptalos al español y a nuestros procesos, y guarda la URL de la fuente en `origin` (solo la ven los administradores).

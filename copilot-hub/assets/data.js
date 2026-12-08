@@ -698,6 +698,55 @@ Con los datos de uso de Copilot del informe de uso de Microsoft 365 / panel de C
       ['tip', 'Pide a IT el acceso al panel de <b>Copilot Analytics</b> (Viva Insights) o al informe de uso de Copilot del Centro de administración para medir la adopción real.']
     ]
   },
+  {
+    id: 'semana-copilot-extra',
+    dept: 'general', level: 'Intermedio', minutes: 9, date: '2026-12-08',
+    apps: ['Outlook', 'Teams', 'Copilot Chat', 'Copilot Cowork'],
+    title: '16 prompts para tu semana: bandeja, reuniones, escritura y crecimiento',
+    summary: 'Ordena la bandeja, prepara y resume reuniones, responde más rápido, escribe con estructura, verifica respuestas y prepara tu evaluación anual.',
+    body: [
+      ['p', 'Una selección de prompts para las tareas que se repiten cada semana. Cópialos, rellena lo que va entre [corchetes] y guarda en la Galería de prompts los que más uses.'],
+      ['h', 'Bandeja de entrada y tareas'],
+      P('Bandeja a cero cada mañana', 'Copilot Cowork · Outlook', '30 min/día', `
+Cada día laborable a las 8:30, revisa mi bandeja de entrada de las últimas 24 horas y clasifica cada correo en una de estas carpetas: 1-Responder hoy, 2-Esperando a otros, 3-Para leer, 4-Información, 5-Archivar. No borres nada. Al terminar, envíame un resumen con los 5 correos que necesitan mi atención hoy y por qué.`, 'https://www.copilottips.com/blog/inbox-zero-your-daily-outlook-assistant'),
+      P('Clasificar correos con mis criterios', 'Copilot Chat · Outlook', '20 min', `
+Revisa los correos que he recibido desde [fecha] y agrúpalos en: urgente (requiere acción mía antes de 24 h), seguimiento (espero respuesta de otros), decisión pendiente, informativo. Para cada uno indica remitente, asunto y la acción concreta que debo hacer. Prioriza los que vienen de [clientes clave / dirección].`, 'https://www.copilottips.com/blog/outlook-email-categorization'),
+      P('De correos y chats a lista de tareas', 'Copilot Chat', '20 min', `
+Revisa mis correos y mensajes de Teams de los últimos [3] días y extrae todas las tareas que me han pedido o que me he comprometido a hacer. Devuélvelas en una tabla: tarea, quién la pidió, fecha límite (si se menciona), enlace al mensaje y prioridad sugerida. Señala las que llevan más de 2 días sin respuesta.`, 'https://www.copilottips.com/blog/inbox-to-to-do-turn-emails-and-teams-messages-into-tasks'),
+      P('Borradores para correos sin respuesta', 'Copilot Cowork · Outlook', '30 min/semana', `
+Busca los correos que envié en los últimos [7] días y que no han recibido respuesta. Para cada uno prepara un borrador de seguimiento breve y cordial (máximo 60 palabras) que recuerde lo pendiente y proponga una fecha. Déjalos como borradores en Outlook; no envíes nada.`, 'https://www.copilottips.com/blog/unanswered-email-follow-up-drafts'),
+      ['h', 'Reuniones y agenda'],
+      P('Prepara mi próxima reunión', 'Copilot Chat', '15 min', `
+Prepárame un briefing para la reunión "[asunto]" de [fecha]: quién asiste y su rol, qué hemos hablado con ellos en correos, chats y reuniones anteriores, documentos relevantes, temas abiertos y 3 preguntas que debería llevar preparadas. Máximo una página.`, 'https://www.copilottips.com/blog/meeting-prep-brief'),
+      P('Actas perfectas de una reunión de Teams', 'Teams', '20 min', `
+Resume esta reunión con esta estructura: objetivo, 5 ideas clave, decisiones tomadas, tareas (responsable, fecha), dudas sin resolver y próximos pasos. Indica qué se dijo sobre [tema concreto] y quién lo planteó. Redacta al final un correo de seguimiento para los asistentes.`, 'https://www.copilottips.com/blog/perfect-meeting-notes'),
+      P('Ordena mi calendario de la semana', 'Copilot Chat · Outlook', '20 min/semana', `
+Analiza mi calendario de la semana que viene: horas en reuniones frente a tiempo libre, conflictos y solapamientos, reuniones sin agenda o sin un papel claro para mí, y huecos de al menos 90 minutos para trabajo concentrado. Propón qué reuniones podría delegar, acortar o declinar, y bloquea en tu propuesta 2 franjas de foco.`, 'https://www.copilottips.com/blog/outlook-calendar-assistant'),
+      P('Reset del viernes', 'Copilot Chat', '15 min/semana', `
+Haz el cierre de mi semana: qué he conseguido (según correos, reuniones y documentos), qué quedó pendiente, compromisos con otras personas que vencen la semana próxima y las 3 prioridades que me recomiendas para el lunes. Termina con una frase de reconocimiento a alguien de mi equipo que me haya ayudado.`, 'https://www.copilottips.com/blog/friday-reset-prompt'),
+      ['h', 'Escribir y responder mejor'],
+      P('Responder en Teams sin perder tiempo', 'Teams', '10 min', `
+Lee este chat/hilo y propón 3 respuestas: una breve (1 frase), una con detalle y una que pida aclaración. Tono [cercano / formal]. Si hay una pregunta directa a mí, respóndela primero. No inventes datos: si falta información, dilo.`, 'https://www.copilottips.com/blog/teams-reply-assistant'),
+      P('Escribe con la pirámide de Minto', 'Word / Outlook', '30 min', `
+Reescribe este texto con la estructura de pirámide de Minto: empieza por la conclusión o recomendación principal, después 3 argumentos que la sostienen y, para cada uno, los datos o ejemplos que lo prueban. Mantén el contenido, elimina repeticiones y deja un resumen ejecutivo de 3 líneas al principio. Texto: [pega o cita el documento con /].`, 'https://www.copilottips.com/blog/minto-writing-framework'),
+      P('Ponme a prueba antes de presentar', 'Copilot Chat', '20 min', `
+Actúa como un comité exigente. Voy a presentar [propuesta/proyecto] a [audiencia]. Hazme preguntas difíciles de una en una, como lo haría un escéptico (costes, riesgos, alternativas, plazos). Espera mi respuesta antes de pasar a la siguiente y, al final, dime qué puntos débiles debo reforzar.`, 'https://www.copilottips.com/blog/grill-me'),
+      P('Comprueba la respuesta de Copilot', 'Copilot Chat', '10 min', `
+Revisa tu respuesta anterior: señala qué afirmaciones se basan en mis archivos o correos (con la fuente), cuáles son suposiciones y cuáles podrían estar desactualizadas o ser incorrectas. Califica tu confianza (alta, media o baja) en cada punto e indica qué debería comprobar yo antes de usarla.`, 'https://www.copilottips.com/blog/copilot-truth-checker'),
+      ['h', 'Pensar en grande y crecer'],
+      P('Consultor estratégico', 'Copilot Chat', '1 h', `
+Actúa como consultor estratégico senior. Mi reto: [describe el problema y el contexto de la empresa]. 1) Hazme 5 preguntas para entender bien la situación. 2) Después, analiza la situación con un marco adecuado (DAFO, 5 fuerzas o árbol de problemas), plantea 3 opciones con pros, contras, coste aproximado y riesgos, y recomienda una con un plan de 90 días.`, 'https://www.copilottips.com/blog/the-1-000-hour-strategy-consultant-prompt'),
+      P('Logros que se te olvidan', 'Copilot Chat', '30 min', `
+Revisa mis correos, reuniones, chats y documentos de [periodo] y encuentra logros que podría estar olvidando: problemas resueltos, mejoras de proceso, ayuda a otros equipos, agradecimientos recibidos, ahorros o ventas conseguidos. Para cada uno, la evidencia (enlace) y una frase de impacto con cifras si las hay.`, 'https://www.copilottips.com/blog/the-hidden-achievements-finder'),
+      P('Prepara tu evaluación de desempeño', 'Copilot Chat', '1 h', `
+Ayúdame a preparar mi evaluación anual. Con mis logros de este año (usa también los que encuentres en mis correos y documentos), redacta: resumen de mi aportación en 5 viñetas con impacto medible, objetivos cumplidos y no cumplidos con explicación, lo que he aprendido, en qué quiero crecer y 3 objetivos para el próximo año. Tono profesional, en primera persona.`, 'https://www.copilottips.com/blog/the-ultimate-performance-review-prompt'),
+      P('Objetivos del año en formato SMART', 'Copilot Chat', '30 min', `
+Con mi puesto ([puesto]), los objetivos de mi área ([objetivos]) y mis prioridades personales de desarrollo, propón 4 objetivos SMART para el próximo año. Para cada uno: indicador, meta, hitos trimestrales, recursos necesarios y posibles obstáculos. Formato de tabla.`, 'https://www.copilottips.com/blog/annual-goals-builder'),
+      ['tip', 'Los prompts que revisan tu correo, calendario o chats funcionan en Copilot Chat en modo Trabajo. Los de "Copilot Cowork" se pueden programar para que se ejecuten solos.'],
+      ['warn', 'Revisa siempre las tareas que Copilot extrae y los borradores que prepara antes de enviarlos.']
+    ]
+  },
+
   /* ===================================================================
      BUSINESS CENTRAL (onboarding en el ERP y Copilot en Business Central)
      =================================================================== */
