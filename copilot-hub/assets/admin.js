@@ -31,6 +31,8 @@
     if (a === 'prompts') return { label: 'Biblioteca de prompts' + (b && D.DEPTS[b] ? ' · ' + D.DEPTS[b].name : ''), dept: D.DEPTS[b] ? b : null, href: 'index.html#/prompts' };
     if (a === 'dept') return { label: 'Blog · ' + (D.DEPTS[b] ? D.DEPTS[b].name : b), dept: D.DEPTS[b] ? b : null, href: 'index.html#/dept/' + b };
     if (a === 'calendario') return { label: 'Calendario de publicaciones', dept: null, href: 'index.html#/calendario' };
+    if (a === 'novedades') return { label: 'Novedades de Copilot y Microsoft 365', dept: null, href: 'index.html#/novedades' };
+    if (a === 'onboarding') return { label: 'Onboarding IT', dept: null, href: 'index.html#/onboarding' };
     if (a === 'aprende') return { label: 'Aprende · itinerario formativo', dept: null, href: 'index.html#/aprende' };
     if (a === 'ruta') { const R = (window.COPILOT_LEARNING ? window.COPILOT_LEARNING.ROUTES : []).find(x => x.id === b); return { label: 'Ruta · ' + (R ? R.title : b), dept: null, href: 'index.html#/ruta/' + b }; }
     if (a === 'newsletter') return { label: 'Generador de newsletter', dept: null, href: 'newsletter.html' };

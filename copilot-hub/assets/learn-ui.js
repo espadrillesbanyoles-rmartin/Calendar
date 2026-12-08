@@ -6,7 +6,7 @@
   const ICON = { learn: '🎓', hub: '📄', practice: '🧪', quiz: '❓', action: '✅' };
   const TYPE = { learn: 'Microsoft Learn', hub: 'Artículo del blog', practice: 'Práctica', quiz: 'Comprobación', action: 'Tarea' };
   const AREAS = ['rrhh', 'legal', 'finanzas', 'comercial', 'operaciones', 'marketing', 'digital'];
-  let view, current = null, quizMsg = {};
+  let view, current = null, quizMsg = {}, fbTmp = {}, fbEdit = {};
 
   const lvl = n => LRN.LEVELS[n];
   const badge = n => `<span class="lvl" style="--c:${lvl(n).color}">${lvl(n).icon} Nivel ${n} · ${esc(lvl(n).name)}</span>`;
@@ -123,7 +123,7 @@
         <p class="lead">${esc(r.summary)}</p>
         <div class="small">${Math.round(pct * 100)}% completado</div>${bar(pct, c)}
         <div class="callout tip">💡 <b>Tip rápido:</b> ${esc(r.tip)}</div>
-        ${pct === 1 ? `<div class="callout tip" style="background:#FFF8E1;border-color:#D9A441">🎉 <b>¡Ruta completada!</b> ${next ? `Siguiente: <a href="#/ruta/${next.id}">${esc(next.title)}</a>` : 'Has terminado todo el itinerario.'}</div>` : ''}
+        ${pct === 1 ? `<div class="callout tip" style="background:#FFF8E1;border-color:#D9A441">🎉 <b>¡Ruta completada!</b> ${next ? `Siguiente: <a href="#/ruta/${next.id}">${esc(next.title)}</a>` : 'Has terminado todo el itinerario.'}</div>${feedbackBox(r)}` : ''}
         <ol class="route-steps">${r.steps.map((s, i) => {
           const done = !!PR.done[r.id + ':' + s.id];
           return `<li class="${done ? 'done' : ''}">
@@ -133,6 +133,21 @@
         }).join('')}</ol>
         ${next ? `<a class="btn" href="#/ruta/${next.id}">Siguiente ruta: ${esc(next.title)} →</a>` : ''}
       </article>`;
+  }
+
+  function feedbackBox(r) {
+    const fb = PR.feedback[r.id];
+    if (fb && !fbEdit[r.id]) return `<div class="box small">✓ Gracias por tu valoración: ${'★'.repeat(fb.rating)}${'☆'.repeat(5 - fb.rating)} · ahorro estimado ${fb.minutes} min/semana. <a href="#" data-fb-edit="${r.id}">Cambiar</a></div>`;
+    const cur = fb || { rating: 0, minutes: 30, comment: '' };
+    return `<div class="box fb" data-fb="${r.id}">
+      <h4>Tu opinión ayuda a mejorar la formación</h4>
+      <div class="small">¿Te ha sido útil esta ruta?</div>
+      <div class="stars">${[1, 2, 3, 4, 5].map(n => `<button class="star ${n <= (fbTmp[r.id] || cur.rating) ? 'on' : ''}" data-star="${r.id}:${n}" aria-label="${n} de 5">★</button>`).join('')}</div>
+      <label class="fl">¿Cuánto tiempo crees que te ahorrará a la semana?
+        <select id="fbMin">${[0, 15, 30, 60, 120, 240].map(m => `<option value="${m}" ${m === cur.minutes ? 'selected' : ''}>${m === 0 ? 'Nada' : m < 60 ? m + ' min' : m / 60 + ' h'}</option>`).join('')}</select></label>
+      <label class="fl">Comentario (opcional)<textarea id="fbCom" rows="2" maxlength="300" placeholder="¿Qué mejorarías?">${esc(cur.comment || '')}</textarea></label>
+      <button class="btn sm" data-fb-send="${r.id}">Enviar valoración</button>
+    </div>`;
   }
 
   function rerender() { if (!current) return; current.kind === 'route' ? renderRoute(current.id) : renderLearn(); }
@@ -155,6 +170,18 @@
       quizMsg[route + ':' + step] = { i: +i, ok };
       if (ok) { const before = LRN.levelOf(PR.done, PR.profile); await PR.setStep(route, step, true); const after = LRN.levelOf(PR.done, PR.profile); toast(after > before ? `🎉 ¡Has subido a Nivel ${after} · ${lvl(after).name}!` : '✓ Correcto'); }
       else rerender();
+      return;
+    }
+    const star = e.target.closest('[data-star]');
+    if (star) { const [rid, n] = star.dataset.star.split(':'); fbTmp[rid] = +n; document.querySelectorAll(`[data-star^="${rid}:"]`).forEach(b => b.classList.toggle('on', +b.dataset.star.split(':')[1] <= +n)); return; }
+    const fe = e.target.closest('[data-fb-edit]');
+    if (fe) { e.preventDefault(); fbEdit[fe.dataset.fbEdit] = true; return rerender(); }
+    const fs = e.target.closest('[data-fb-send]');
+    if (fs) {
+      const rid = fs.dataset.fbSend, rating = fbTmp[rid] || (PR.feedback[rid] || {}).rating;
+      if (!rating) return toast('Elige de 1 a 5 estrellas');
+      fbEdit[rid] = false;
+      if (await PR.saveFeedback(rid, rating, +document.getElementById('fbMin').value, document.getElementById('fbCom').value.trim().slice(0, 300))) toast('¡Gracias por tu valoración!');
       return;
     }
     if (e.target.closest('#pSave')) {

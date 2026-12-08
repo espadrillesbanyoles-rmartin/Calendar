@@ -2,10 +2,10 @@
    sin API (local / vista previa) se guarda en este navegador. */
 (function () {
   const KEY = 'copilothub.progress';
-  const P = { mode: 'local', done: {}, profile: { dept: '', role: '', transcript: '' }, ready: null, listeners: [] };
+  const P = { mode: 'local', done: {}, feedback: {}, profile: { dept: '', role: '', transcript: '' }, ready: null, listeners: [] };
 
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const writeLocal = () => { try { localStorage.setItem(KEY, JSON.stringify({ done: P.done, profile: P.profile })); } catch (e) {} };
+  const writeLocal = () => { try { localStorage.setItem(KEY, JSON.stringify({ done: P.done, profile: P.profile, feedback: P.feedback })); } catch (e) {} };
   const emit = () => P.listeners.forEach(f => { try { f(); } catch (e) {} });
 
   P.ready = (async () => {
@@ -14,9 +14,9 @@
       const r = await fetch('/api/progress', { cache: 'no-store', credentials: 'same-origin' });
       if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw 0;
       const d = await r.json();
-      P.mode = 'api'; P.done = d.done || {}; P.profile = d.profile || P.profile;
+      P.mode = 'api'; P.done = d.done || {}; P.profile = d.profile || P.profile; P.feedback = d.feedback || {};
     } catch (e) {
-      const l = readLocal(); P.mode = 'local'; P.done = l.done || {}; P.profile = l.profile || P.profile;
+      const l = readLocal(); P.mode = 'local'; P.done = l.done || {}; P.profile = l.profile || P.profile; P.feedback = l.feedback || {};
     }
     emit();
   })();
@@ -40,6 +40,11 @@
     P.profile = Object.assign({ dept: '', role: '', transcript: '' }, P.profile, patch);
     emit();
     return post(Object.assign({ action: 'profile' }, P.profile));
+  };
+  P.saveFeedback = async (route, rating, minutes, comment) => {
+    P.feedback[route] = { rating, minutes, comment, ts: Date.now() };
+    emit();
+    return post({ action: 'feedback', route, rating, minutes, comment });
   };
   P.onChange = f => P.listeners.push(f);
 

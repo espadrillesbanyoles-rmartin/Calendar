@@ -118,6 +118,19 @@ window.COPILOT_LEARNING = (function () {
 
   /* ---------------- NIVEL 3 · AVANZADO ---------------- */
   {
+    id: 'cowork', level: 3, minutes: 50, title: 'Delega con Cowork',
+    summary: 'Pasa de pedir respuestas a delegar trabajos completos de varios pasos, con control en cada paso.',
+    tip: 'Pide siempre el plan antes de empezar y que los correos queden como borrador.',
+    steps: [
+      { id: 'w1', type: 'learn', title: 'Guía oficial de adopción de Copilot Cowork (Microsoft)', url: 'https://adoption.microsoft.com/copilot/cowork/', minutes: 15 },
+      { id: 'w2', type: 'hub', title: 'El nuevo Copilot: Home, Cowork, Workspaces y Office', post: 'nuevo-copilot', minutes: 8 },
+      { id: 'w3', type: 'practice', title: 'Delega la preparación de una reunión', prompt: 'nuevo-copilot-2', task: 'Usa Cowork con una reunión real de las próximas dos semanas. Revisa el plan antes de aprobarlo.' },
+      { id: 'w4', type: 'quiz', title: 'Comprobación', question: '¿Cuándo es mejor usar Cowork en lugar de Chat?',
+        options: ['Para una pregunta rápida', 'Para un trabajo de varios pasos con un entregable final', 'Para traducir una frase'], answer: 1,
+        hint: 'Chat responde; Cowork planifica y ejecuta trabajos de varios pasos con tu supervisión.' }
+    ]
+  },
+  {
     id: 'mi-area', level: 3, minutes: 60, title: 'Copilot en tu área',
     summary: 'Aplica los prompts de tu departamento a tareas reales y guárdalos en tu galería.',
     tip: 'Comparte con tu equipo los prompts que mejor te funcionen desde la Galería de prompts.',
@@ -130,13 +143,13 @@ window.COPILOT_LEARNING = (function () {
   },
   {
     id: 'automatizar', level: 3, minutes: 60, title: 'Automatiza lo recurrente',
-    summary: 'Prompts programados, Notebooks por proyecto y flujos con IA.',
+    summary: 'Prompts programados, Workspaces por proyecto y flujos con IA.',
     tip: 'Si lo haces cada lunes, prográmalo: Copilot te lo dejará preparado.',
     steps: [
       { id: 'u1', type: 'learn', title: 'Ruta: Mejorar los flujos de trabajo empresariales con IA', url: L + 'paths/transform-business-workflows-with-ai/', minutes: 35 },
-      { id: 'u2', type: 'hub', title: 'Agentes, Notebooks y prompts programados', post: 'agentes-automatizacion', minutes: 8 },
+      { id: 'u2', type: 'hub', title: 'Agentes, Workspaces y prompts programados', post: 'agentes-automatizacion', minutes: 8 },
       { id: 'u3', type: 'practice', title: 'Programa tu briefing semanal', prompt: 'agentes-automatizacion-1', task: 'Programa el "briefing del lunes" adaptado a tu área.' },
-      { id: 'u4', type: 'practice', title: 'Crea un Notebook de proyecto', task: 'Crea un Notebook con los documentos de un proyecto en curso y hazle tres preguntas.' }
+      { id: 'u4', type: 'practice', title: 'Crea un Workspace de proyecto', task: 'Crea un Workspace (antes Notebook) con los documentos de un proyecto en curso, compártelo con tu equipo y hazle tres preguntas.' }
     ]
   },
   {
@@ -187,6 +200,7 @@ window.COPILOT_LEARNING = (function () {
   ];
 
   const MORE = [
+    { title: 'Microsoft Adoption: guías de Copilot por rol (usuario, champion, líder, IT)', url: 'https://adoption.microsoft.com/copilot/', note: 'Materiales oficiales de adopción y formación.' },
     { title: 'Curso: Introducción a Microsoft 365 Copilot (3 horas)', url: L + 'courses/get-started-microsoft-365-copilot-3hr', note: 'Curso guiado de iniciación.' },
     { title: 'Curso MS-4018: Redactar, analizar y presentar con Microsoft Copilot', url: L + 'courses/ms-4018', note: 'Versión de curso (1 día) de la ruta oficial.' },
     { title: 'Cómo compartir tu expediente de Microsoft Learn', url: 'https://learn.microsoft.com/credentials/certifications/view-share-transcript', note: 'Necesario para que Formación vea tus logros en Learn.' }

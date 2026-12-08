@@ -30,6 +30,53 @@ window.COPILOT_DATA = (function () {
      CONFIGURACIÓN
      =================================================================== */
   {
+    id: 'nuevo-copilot',
+    dept: 'config', level: 'Básico', minutes: 8, date: '2026-12-08', reviewed: '2026-12-08',
+    apps: ['Microsoft 365 Copilot', 'Cowork', 'Workspaces'],
+    title: 'El nuevo Copilot: Home, Cowork, Workspaces y Office dentro de Copilot',
+    summary: 'Qué ha cambiado tras Microsoft Ignite (noviembre 2026), cuándo usar Chat o Cowork, y prompts para delegar trabajos completos.',
+    body: [
+      ['p', 'En noviembre de 2026 Microsoft reorganizó la app de Copilot. Los prompts de este portal siguen funcionando, pero conviene saber dónde está cada cosa y aprovechar la gran novedad: <b>Cowork</b>, que no solo responde, sino que ejecuta trabajos de varios pasos.'],
+      ['h', 'Lo que cambia, en una tabla mental'],
+      ['list', [
+        '<b>Home</b>: el punto de partida. Muestra tu actividad reciente y sugerencias. Desde aquí eliges Chat o Cowork.',
+        '<b>Chat</b>: preguntas rápidas y borradores (lo que ya conocías).',
+        '<b>Cowork</b>: le describes el resultado, te propone un plan, lo ejecuta con tus correos, reuniones y archivos, y te pide confirmación en los pasos clave. Requiere licencia de Microsoft 365 Copilot.',
+        '<b>Office en Copilot</b>: crea y edita Word, Excel y PowerPoint sin salir de la app, con coautoría y manteniendo permisos y etiquetas.',
+        '<b>Workspaces</b>: los antiguos Notebooks, ahora compartibles con el equipo. Tus cuadernos se convierten solos.',
+        '<b>Auto</b>: Copilot elige el modelo más adecuado. Si tu organización lo permite, puedes elegir modelo manualmente.'
+      ]],
+      ['h', '¿Chat o Cowork?'],
+      ['list', [
+        'Usa <b>Chat</b> cuando quieras una respuesta o un borrador: "Resume este hilo", "Redacta una respuesta".',
+        'Usa <b>Cowork</b> cuando el trabajo tenga varios pasos y un entregable: buscar información en varias fuentes, analizar, crear un documento y preparar el correo de envío.',
+        'Regla práctica: si le explicarías la tarea a un compañero en un correo de cinco líneas, es para Cowork.'
+      ]],
+      ['h', 'Prompts para Cowork'],
+      P('Cowork · Informe mensual completo', 'Cowork', '2-3 h/mes', `
+Prepara el informe mensual de [área] de [mes]:
+1) Usa /[archivo de datos.xlsx] y los correos de [personas clave] de este mes.
+2) Calcula las desviaciones frente a presupuesto y el mes anterior.
+3) Crea un Word con resumen ejecutivo, análisis y riesgos, siguiendo el formato de /[informe del mes pasado].
+4) Prepara una presentación de 5 diapositivas para el comité.
+5) Redacta el correo de envío al comité, pero no lo envíes: déjalo como borrador para que lo revise.
+Muéstrame el plan antes de empezar.`),
+      P('Cowork · Preparar una reunión importante', 'Cowork', '1 h/reunión', `
+El [fecha] tengo reunión con [cliente/proveedor/comité]. 
+Revisa los correos, chats, reuniones y documentos de los últimos 3 meses relacionados, prepara un briefing de una página con antecedentes, temas abiertos y compromisos, propón un orden del día y redacta la convocatoria con el orden del día como borrador. Pregúntame antes de enviar nada.`),
+      P('Cowork · Seguimiento de tareas de mi equipo', 'Cowork', '1 h/semana', `
+Revisa las actas y resúmenes de las reuniones de mi equipo de las últimas dos semanas, lista las tareas asignadas con responsable y fecha, señala las vencidas y redacta un mensaje de recordatorio para el canal de Teams del equipo. No lo publiques sin mi confirmación.`),
+      ['tip', 'Pide siempre a Cowork que te <b>enseñe el plan antes de empezar</b> y que <b>deje como borrador</b> cualquier correo o mensaje. Tú decides qué se envía.'],
+      ['h', 'Límites y créditos'],
+      ['list', [
+        'Sin licencia de pago, Copilot Chat tiene límites de uso no publicados; la app avisa al alcanzarlos.',
+        'Con licencia, al llegar a los límites incluidos puedes seguir con el modelo <b>Auto</b> sin coste extra. Las tareas más exigentes pueden consumir <b>créditos de Copilot</b> si IT los ha habilitado.',
+        'Si un aviso de límite te frena a menudo, coméntalo con tu responsable.'
+      ]],
+      ['warn', 'La disponibilidad de cada función depende de tu licencia, del canal de actualización de la empresa y de lo que active IT. Algunas (Autopilot, Workspaces) llegan primero al programa Frontier. Consulta <a href="#/novedades">Novedades</a> para ver el estado de cada una.']
+    ]
+  },
+  {
     id: 'primeros-pasos',
     dept: 'config', level: 'Básico', minutes: 6, date: '2026-12-15',
     apps: ['Microsoft 365 Copilot', 'Outlook', 'Teams'],
@@ -41,7 +88,8 @@ window.COPILOT_DATA = (function () {
       ['list', [
         '<b>Microsoft 365 Copilot Chat</b> (incluido con la cuenta de trabajo): chat seguro con IA basado en la web y en los archivos que tú subas.',
         '<b>Microsoft 365 Copilot</b> (licencia de pago): además trabaja con <i>tus</i> correos, reuniones, chats y documentos, y aparece dentro de Word, Excel, PowerPoint, Outlook y Teams.',
-        'Para saber cuál tienes: abre <b>m365copilot.com</b> o la app <b>Microsoft 365 Copilot</b>. Si ves el selector <b>Trabajo / Web</b> y puedes preguntar por tus correos, tienes la licencia completa.'
+        'Para saber cuál tienes: abre <b>m365copilot.com</b> o la app <b>Microsoft 365 Copilot</b>. Si puedes preguntar por tus correos y ves <b>Cowork</b> junto a <b>Home</b>, tienes la licencia completa.',
+        '<b>Novedad (noviembre 2026):</b> sin licencia de pago, Copilot Chat tiene límites de uso que Microsoft no publica; la app te avisa cuando los alcanzas. Ver <a href="#/novedades">Novedades</a>.'
       ]],
       ['h', '2. Checklist de configuración'],
       ['steps', [
@@ -57,6 +105,7 @@ window.COPILOT_DATA = (function () {
         '<b>Outlook</b>: botón Copilot en la cinta y "Resumir" encima de cada hilo; al redactar, icono de Copilot para borradores y "Coaching".',
         '<b>Teams</b>: botón Copilot en chats, canales y reuniones (durante y después).',
         '<b>Word / PowerPoint / Excel</b>: botón Copilot en la pestaña Inicio, que abre el panel lateral.',
+        '<b>App Microsoft 365 Copilot</b>: <b>Home</b> reúne Chat (preguntas rápidas) y <b>Cowork</b> (tareas de varios pasos). Desde ahí también puedes crear y editar Word, Excel y PowerPoint (Office en Copilot).',
         '<b>Copilot Chat</b>: escribe <b>/</b> para citar un archivo, correo, persona o reunión concreta.'
       ]],
       ['tip', 'Primer ejercicio recomendado: abre Copilot Chat en modo Trabajo y pega el siguiente prompt. Te dará una foto de tu semana y te servirá para comprobar que todo está conectado.'],
@@ -168,7 +217,7 @@ Preséntalos en una tabla con: nombre, ubicación, última modificación y con q
     id: 'agentes-automatizacion',
     dept: 'config', level: 'Avanzado', minutes: 8, date: '2026-12-29',
     apps: ['Microsoft 365 Copilot', 'Copilot Studio'],
-    title: 'Agentes, Notebooks y prompts programados: automatiza lo recurrente',
+    title: 'Agentes, Workspaces y prompts programados: automatiza lo recurrente',
     summary: 'Deja de repetir tareas cada lunes: programa prompts, crea un cuaderno por proyecto y monta tu propio agente sin programar.',
     body: [
       ['h', 'Prompts programados'],
@@ -184,8 +233,8 @@ Cada lunes a las 8:00 prepárame un briefing con:
 2) Correos de la semana pasada de [personas clave o dominios] que siguen sin respuesta.
 3) Tareas que me asignaron en reuniones de la semana pasada.
 Máximo una página, en viñetas, con enlaces a las fuentes.`),
-      ['h', 'Notebooks: un cuaderno por proyecto'],
-      ['p', 'En la app de Copilot, <b>Notebooks</b> reúne documentos, correos, notas y conversaciones de un mismo tema. Todas las preguntas que hagas dentro del cuaderno usan solo esas fuentes. Útil para un expediente legal, el cierre anual, el lanzamiento de una colección o un proyecto digital.'],
+      ['h', 'Workspaces (antes Notebooks): un espacio por proyecto'],
+      ['p', 'En la app de Copilot, <b>Workspaces</b> (los antiguos Notebooks, renombrados en noviembre de 2026) reúne documentos, correos, notas y conversaciones de un mismo tema, y se puede compartir con el equipo. Todas las preguntas que hagas dentro del workspace usan solo esas fuentes. Útil para un expediente legal, el cierre anual, el lanzamiento de una colección o un proyecto digital.'],
       ['h', 'Agentes listos para usar'],
       ['list', [
         '<b>Researcher</b>: investigaciones profundas combinando tus documentos y la web (informes de mercado, normativa, competencia).',
@@ -377,7 +426,7 @@ Traduce este contrato al [inglés/francés/italiano] manteniendo el registro jur
   {
     id: 'legal-normativa-expedientes',
     dept: 'legal', level: 'Avanzado', minutes: 6, date: '2027-01-19',
-    apps: ['Researcher', 'Notebooks', 'Excel', 'Outlook'],
+    apps: ['Researcher', 'Workspaces', 'Excel', 'Outlook'],
     title: 'Legal: vigilancia normativa, vencimientos y expedientes',
     summary: 'Researcher para novedades legislativas, un cuaderno por expediente y un cuadro de vencimientos contractuales siempre al día.',
     body: [
@@ -386,10 +435,10 @@ Traduce este contrato al [inglés/francés/italiano] manteniendo el registro jur
 Investiga las novedades normativas de los últimos 30 días en España y la UE que afecten a una empresa de calzado y moda con venta a distribuidores, tiendas propias y eCommerce en [países]. Áreas: consumo y comercio electrónico, protección de datos, laboral, medio ambiente y sostenibilidad (etiquetado, responsabilidad ampliada del productor, diligencia debida), propiedad industrial y fiscal.
 Para cada novedad: norma, fecha de entrada en vigor, a quién afecta, qué debemos hacer y fuente oficial (BOE, DOUE). Señala lo que es urgente.`),
       ['tip', 'Comprueba siempre la norma en la fuente oficial. Researcher te ahorra la búsqueda, no la verificación.'],
-      ['h', 'Un Notebook por expediente'],
-      ['p', 'Crea un <b>Notebook</b> por litigio, negociación o due diligence y añade contratos, correos y notas. Después pregunta dentro del cuaderno:'],
-      P('Cronología de un expediente', 'Notebook', '2 h/expediente', `
-Con las fuentes de este cuaderno, construye una cronología del asunto: fecha, hecho, documento o correo que lo acredita y relevancia. Señala contradicciones entre documentos y huecos de información.`),
+      ['h', 'Un Workspace por expediente'],
+      ['p', 'Crea un <b>Workspace</b> (antes Notebook) por litigio, negociación o due diligence y añade contratos, correos y notas. Compártelo solo con quien lleve el asunto. Después pregunta dentro del workspace:'],
+      P('Cronología de un expediente', 'Workspace', '2 h/expediente', `
+Con las fuentes de este workspace, construye una cronología del asunto: fecha, hecho, documento o correo que lo acredita y relevancia. Señala contradicciones entre documentos y huecos de información.`),
       ['h', 'Cuadro de vencimientos'],
       P('Inventario de vencimientos contractuales', 'Copilot Chat / Excel', '4 h', `
 Revisa los contratos de la carpeta /[carpeta de contratos vigentes] y crea una tabla con: contraparte, tipo de contrato, fecha de firma, fecha de vencimiento, renovación automática (sí/no), plazo de preaviso, fecha límite para denunciar y responsable interno. Ordena por fecha límite y marca los que vencen en los próximos 90 días.`),
@@ -428,6 +477,7 @@ Revisa los asientos de esta tabla y detecta posibles anomalías: importes duplic
 Con los datos de la cuenta de resultados de [mes], redacta el comentario de gestión para el consejo: evolución de ventas por canal, margen bruto, gastos de estructura, EBITDA y tesorería, comparado con presupuesto y año anterior. Máximo 300 palabras, cifras en miles de euros, tono objetivo.`),
       P('Escenarios de tesorería', 'Excel / Analyst', '3 h', `
 A partir de la previsión de cobros y pagos de las próximas 13 semanas, crea tres escenarios: base, pesimista (cobros con [15] días de retraso y ventas -[10]%) y optimista. Muestra el saldo semanal mínimo de cada escenario, la semana de mayor tensión y las palancas para cubrirla.`),
+      ['tip', '<b>Novedad (diciembre 2026):</b> escribe <b>@clean-data</b> en el panel de Copilot para detectar duplicados, espacios sobrantes, formatos incoherentes y números guardados como texto. Revisa cada corrección antes de aplicarla. Perfecto para exportaciones del ERP.'],
       ['tip', 'Con la función <b>=COPILOT()</b> puedes aplicar IA fila a fila dentro de una celda, por ejemplo para clasificar conceptos de gasto: <code>=COPILOT("Clasifica este concepto en: Logística, Marketing, Personal, Suministros u Otros"; B2)</code>. Revisa siempre el resultado: no uses su salida para cálculos que deban ser exactos.']
     ]
   },
@@ -555,7 +605,7 @@ Cada lunes a las 8:00, revisa mis correos de la semana pasada con proveedores y 
     title: 'Marketing: contenido de campaña coherente con la marca',
     summary: 'Briefs creativos, copies multicanal, adaptación a mercados, calendario editorial e imágenes de inspiración.',
     body: [
-      ['tip', 'Empieza creando un <b>Notebook "Marca"</b> con la guía de estilo, el tono de voz, campañas anteriores y fichas de colección. Haz todas las peticiones de contenido dentro del cuaderno para mantener la coherencia.'],
+      ['tip', 'Empieza creando un <b>Workspace "Marca"</b> (antes Notebook) con la guía de estilo, el tono de voz, campañas anteriores y fichas de colección. Haz todas las peticiones de contenido dentro del workspace para mantener la coherencia.'],
       P('Brief creativo de campaña', 'Word', '2 h/campaña', `
 Redacta un brief creativo para la campaña [nombre/temporada] usando /[guía de marca] y /[documento de colección]. Incluye: contexto y objetivo, público objetivo, insight, mensaje principal, tono, mandatorios (logo, claims, legales), canales y piezas, KPI, presupuesto [ ] y calendario. Máximo 2 páginas.`),
       P('Copies multicanal para un lanzamiento', 'Copilot Chat', '2 h/lanzamiento', `
@@ -669,7 +719,7 @@ Con los datos de uso de Copilot del informe de uso de Microsoft 365 / panel de C
     { n: 8,  date: '2027-02-02', theme: 'Contratos: primera lectura en minutos',              featured: 'legal-contratos',
       intro: 'Resúmenes, plazos y cláusulas de riesgo. Útil para Legal y para cualquier área que firme contratos con clientes o proveedores.' },
     { n: 9,  date: '2027-02-09', theme: 'Automatiza lo recurrente: prompts programados',      featured: 'agentes-automatizacion',
-      intro: 'Si lo haces cada lunes, que lo haga Copilot. Prompts programados, Notebooks y agentes sin programar.' },
+      intro: 'Si lo haces cada lunes, que lo haga Copilot. Prompts programados, Workspaces y agentes sin programar.' },
     { n: 10, date: '2027-02-16', theme: 'Visitas y ofertas comerciales',                      featured: 'comercial-visitas-ofertas',
       intro: 'Briefings de cliente, propuestas y seguimientos. Una edición pensada para todo el que se reúne con clientes y proveedores.' },
     { n: 11, date: '2027-02-23', theme: 'Procedimientos e incidencias',                       featured: 'operaciones-procesos-proveedores',
@@ -686,5 +736,8 @@ Con los datos de uso de Copilot del informe de uso de Microsoft 365 / panel de C
       intro: 'Cerramos el primer trimestre midiendo cuánto tiempo estamos ahorrando y compartiendo los prompts que mejor funcionan.' }
   ];
 
-  return { DEPTS, POSTS, EDITIONS };
+  // Fecha de la última revisión editorial completa (ver MANTENIMIENTO.md). Un artículo puede tener su propio 'reviewed'.
+  const REVIEWED = '2026-12-08';
+
+  return { DEPTS, POSTS, EDITIONS, REVIEWED };
 })();

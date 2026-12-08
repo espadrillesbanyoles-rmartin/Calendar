@@ -4,6 +4,8 @@ Sitio estático (HTML + JS, sin dependencias ni build) con API de Azure Function
 
 - **Onboarding IT** (`#/onboarding`): plan por fases (Día 1, Semana 1, Primer mes) adaptado al **área** y al **rol** (staff / director de área). 12 tareas comunes + específicas: directores 19 en Finanzas, por ejemplo. Cada persona marca su avance.
 - **Aprende** (`#/aprende`): itinerario de Copilot en 4 niveles (Explorador, Práctico, Avanzado, Champion) con 13 mini-rutas que combinan **Microsoft Learn**, artículos del blog, prácticas con prompts y mini-tests. El nivel se calcula solo; hay una ruta exclusiva para directores.
+- **Novedades** (`#/novedades`): cambios de Copilot y Microsoft 365 con estado, a quién afectan, qué significan y qué hacer, con fuente. Filtro "Para mí" por rol y área, aviso de nuevas y bloque en la newsletter. Se actualiza cada mes según [MANTENIMIENTO.md](MANTENIMIENTO.md).
+- **Valoración de rutas**: al completar una ruta, la persona la puntúa (1-5), estima el ahorro semanal y deja un comentario. Alimenta el panel de Formación (modelo Kirkpatrick).
 - **Panel de Formación** (`formacion.html`, roles `formacion` y `admin`): avance de cada persona en onboarding e itinerario, nivel, distribución por niveles y áreas, rutas, personas que necesitan seguimiento, expedientes de Learn y CSV.
 
 - **Blog** (`index.html`): 21 artículos — ruta de configuración, productividad transversal (Outlook, Teams) y 2 artículos por área: RRHH, Legal, Finanzas, Comercial, Operaciones, Marketing y Digital.
@@ -25,6 +27,7 @@ copilot-hub/
 ├── api/                        Azure Functions (Node 20): /api/track, /api/stats, /api/progress, /api/progress-report
 └── assets/
     ├── data.js                 ← TODO el contenido: artículos, prompts y ediciones
+    ├── news.js                 ← Novedades de Copilot y Microsoft 365 (revisión mensual)
     ├── onboarding.js           ← Onboarding IT: CONFIG (enlaces internos) y tareas por área/rol
     ├── learning.js             ← Itinerario: niveles, rutas y recursos de Microsoft Learn
     ├── progress.js  learn-ui.js  onboarding-ui.js  formacion.js

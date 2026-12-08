@@ -19,11 +19,11 @@ code { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; background: #E
 
 /* ---------- Top bar ---------- */
 .topbar { background: var(--ink); color: #fff; position: sticky; top: 0; z-index: 20; }
-.topbar .in { max-width: 1180px; margin: 0 auto; padding: 12px 22px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.topbar .in { max-width: 1240px; margin: 0 auto; padding: 12px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
 .brand .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg,#3A6FD8,#C2497A 55%,#E0703F); display: grid; place-items: center; font-size: 16px; }
 .nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
-.nav a { color: #C9CDD6; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.nav a { color: #C9CDD6; text-decoration: none; padding: 7px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
 .nav a.on { background: rgba(255,255,255,.14); color: #fff; }
 .user { font-size: 13px; color: #C9CDD6; display: flex; gap: 10px; align-items: center; }
@@ -194,6 +194,21 @@ ol.mini li { margin: 3px 0; }
 .tile span { font-size: 13.5px; color: var(--ink-soft); }
 .tile .pbar { margin-top: auto; }
 @media (max-width: 600px) { .prof-row { grid-template-columns: 1fr; } }
+
+.news { display: flex; flex-direction: column; gap: 14px; }
+.news-item { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: var(--radius); padding: 18px 20px; }
+.news-item h3 { margin: 8px 0 6px; font-size: 18px; letter-spacing: -.01em; }
+.news-item p { margin: 0 0 10px; color: var(--ink); }
+.ni-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.ni-grid > div { background: var(--bg); border-radius: 9px; padding: 10px 12px; font-size: 14px; }
+.ni-grid p { margin: 4px 0 0; color: var(--ink-soft); }
+@media (max-width: 700px) { .ni-grid { grid-template-columns: 1fr; } }
+
+.box.fb { margin: 14px 0; }
+.stars { display: flex; gap: 2px; margin: 4px 0 6px; }
+.star { border: 0; background: none; font-size: 28px; line-height: 1; color: #D6D8D2; cursor: pointer; padding: 2px; }
+.star.on { color: #D9A441; }
+.fl textarea { display: block; width: 100%; margin-top: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 14px; }
 
 .foot { max-width: 1180px; margin: 0 auto; padding: 0 22px 30px; font-size: 12px; color: var(--ink-soft); }
 

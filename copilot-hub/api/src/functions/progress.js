@@ -1,7 +1,8 @@
 /* /api/progress — progreso formativo del usuario autenticado.
    GET  → { profile: { dept, transcript }, done: { "ruta:paso": timestampMs } }
    POST → { action: 'step', route, step, done: true|false }
-        | { action: 'profile', dept, role, transcript } */
+        | { action: 'profile', dept, role, transcript }
+        | { action: 'feedback', route, rating (1-5), minutes (ahorro semanal), comment } */
 const { app } = require('@azure/functions');
 const { table, principal, json } = require('../shared');
 
@@ -23,12 +24,13 @@ app.http('progress', {
     try {
       const t = await table(TABLE);
       if (request.method === 'GET') {
-        const done = {}; let profile = { dept: '', role: '', transcript: '' };
+        const done = {}, feedback = {}; let profile = { dept: '', role: '', transcript: '' };
         for await (const e of t.listEntities({ queryOptions: { filter: `PartitionKey eq '${email.replace(/'/g, "''")}'` } })) {
           if (e.rowKey === 'profile') profile = { dept: e.dept || '', role: e.role || '', transcript: e.transcript || '' };
           else if (e.rowKey.startsWith('step|')) done[e.rowKey.slice(5)] = e.ts || 0;
+          else if (e.rowKey.startsWith('fb|')) feedback[e.rowKey.slice(3)] = { rating: e.rating, minutes: e.minutes, comment: e.comment || '', ts: e.ts };
         }
-        return json(200, { user: email, profile, done });
+        return json(200, { user: email, profile, done, feedback });
       }
 
       let body;
@@ -50,6 +52,14 @@ app.http('progress', {
         if (!ROLES.has(role)) return json(400, { error: 'Rol no válido' });
         if (transcript && !TRANSCRIPT.test(transcript)) return json(400, { error: 'El enlace debe ser de learn.microsoft.com' });
         await t.upsertEntity({ partitionKey: email, rowKey: 'profile', dept, role, transcript, updated: Date.now() }, 'Replace');
+        return json(200, { ok: true });
+      }
+
+      if (body.action === 'feedback') {
+        const rating = Math.round(+body.rating), minutes = Math.round(+body.minutes || 0);
+        if (!ID.test(String(body.route)) || !(rating >= 1 && rating <= 5) || !(minutes >= 0 && minutes <= 600)) return json(400, { error: 'Valoración no válida' });
+        const comment = String(body.comment || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300);
+        await t.upsertEntity({ partitionKey: email, rowKey: `fb|${body.route}`, rating, minutes, comment, ts: Date.now() }, 'Replace');
         return json(200, { ok: true });
       }
 

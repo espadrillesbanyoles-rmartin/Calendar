@@ -32,6 +32,14 @@
     return list.length ? list[(n - 1) % list.length] : null;
   }
 
+  // Novedad de la edición: la más reciente publicada antes de la fecha de envío, sin repetir entre ediciones
+  function newsFor(e) {
+    const N = window.COPILOT_NEWS; if (!N || !$('incNews').checked) return null;
+    const items = N.items.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+    const idx = D.EDITIONS.indexOf(e);
+    return items[idx % items.length] || null;
+  }
+
   // ---------- Plantilla de email ----------
   const F = "font-family:'Segoe UI',Arial,Helvetica,sans-serif;";
   const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -50,6 +58,7 @@
     const weekPrompt = ALL_PROMPTS.find(p => p.post.id === featured.id);
     const intro = intros[e.n] != null ? intros[e.n] : e.intro;
     const areas = selectedAreas();
+    const news = newsFor(e);
 
     const areaRows = areas.map(a => {
       const p = areaPrompt(a, e.n); if (!p) return '';
@@ -94,6 +103,17 @@
       </td></tr>
     </table>
   </td></tr>
+  ${news ? `<tr><td style="padding:22px 32px 6px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E4E6E0;border-left:4px solid #6B4FA0;border-radius:8px;">
+      <tr><td style="padding:14px 16px;">
+        <div style="${F}font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B4FA0;">🆕 Novedad · ${esc(news.product)}</div>
+        <div style="${F}font-size:16px;font-weight:700;color:#1C2230;margin:4px 0 6px;">${esc(news.title)}</div>
+        <div style="${F}font-size:14px;line-height:1.55;color:#2A3040;">${esc(news.summary)}</div>
+        <div style="${F}font-size:13.5px;line-height:1.55;color:#2A3040;margin-top:8px;"><b>Qué hacer:</b> ${esc(news.action)}</div>
+        <div style="${F}font-size:13px;margin-top:8px;"><a href="${esc(baseUrl())}/#/novedades" style="color:#2F6F8F;font-weight:600;text-decoration:none;">Todas las novedades →</a></div>
+      </td></tr>
+    </table>
+  </td></tr>` : ''}
   ${weekPrompt ? `<tr><td style="padding:22px 32px 6px;">
     <div style="${F}font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5B6272;margin-bottom:6px;">💬 Prompt de la semana</div>
     <div style="${F}font-size:16px;font-weight:700;color:#1C2230;margin-bottom:10px;">${esc(weekPrompt.t)} <span style="font-weight:400;font-size:13px;color:#5B6272;">· ${esc(weekPrompt.app)}</span></div>
@@ -165,6 +185,7 @@
   $('ed').addEventListener('change', render);
   $('intro').addEventListener('input', () => { intros[edition().n] = $('intro').value; update(); });
   $('depts').addEventListener('change', update);
+  $('incNews').addEventListener('change', update);
   $('base').addEventListener('input', () => { store.set('base', $('base').value); update(); });
   $('sender').addEventListener('input', () => { store.set('sender', $('sender').value); update(); });
   $('cal').addEventListener('click', ev => {

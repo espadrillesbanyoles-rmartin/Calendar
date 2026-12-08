@@ -82,6 +82,7 @@
         <a class="tile" style="--c:#2F6F8F" href="#/onboarding"><b>🧭 Onboarding IT</b><span>Cuentas, seguridad, Outlook, Teams, OneDrive y herramientas de tu área. Plan por rol.</span>${pb(onbPct, '#2F6F8F')}</a>
         <a class="tile" style="--c:#2E8B57" href="#/aprende"><b>🎓 Aprende Copilot</b><span>${LRN ? LRN.routesFor(prof).length : ''} mini-rutas en 4 niveles con Microsoft Learn, prácticas y tests.</span>${pb(learnPct, '#2E8B57')}</a>
         <a class="tile" style="--c:#E0703F" href="#/prompts"><b>💬 Biblioteca de prompts</b><span>${ALL_PROMPTS.length} prompts por área para tareas repetitivas.</span></a>
+        <a class="tile" style="--c:#6B4FA0" href="#/novedades"><b>🆕 Novedades${window.NEWS_UI && window.NEWS_UI.unseenCount() ? ` <span class="st prog">${window.NEWS_UI.unseenCount()} nuevas</span>` : ''}</b><span>Cambios de Copilot y Microsoft 365 explicados para tu rol. Revisado ${window.COPILOT_NEWS ? fmtDate(window.COPILOT_NEWS.reviewed) : ''}.</span></a>
         <a class="tile" style="--c:#C2497A" href="#/calendario"><b>📅 Calendario</b><span>${nextPost ? 'Próximo: ' + esc(nextPost.title) : 'Publicaciones y ediciones de la newsletter.'}</span></a>
       </div>`;
   }
@@ -138,7 +139,7 @@
       <a class="back" href="#/${p.dept === 'config' ? '' : 'dept/' + p.dept}">← ${p.dept === 'config' ? 'Blog' : esc(d.name)}</a>
       <div class="article-layout">
         <article class="article" style="--c:${d.color}">
-          <div class="meta">${deptTag(p.dept)}<span class="pill">${esc(p.level)}</span><span>${fmtDate(p.date)} · ${p.minutes} min de lectura</span></div>
+          <div class="meta">${deptTag(p.dept)}<span class="pill">${esc(p.level)}</span><span>${fmtDate(p.date)} · ${p.minutes} min de lectura</span><span class="pill" title="Fecha de la última revisión del contenido">✔ Revisado ${fmtDate(p.reviewed || D.REVIEWED)}</span></div>
           <h1>${esc(p.title)}</h1>
           <p class="lead">${esc(p.summary)}</p>
           ${p.body.map(block).join('')}
@@ -264,6 +265,8 @@
     if (a !== 'post') document.title = 'Campus Digital · Formación interna';
     if (window.LEARN_UI && a !== 'aprende' && a !== 'ruta') window.LEARN_UI.clear();
     if (window.ONB_UI && a !== 'onboarding') window.ONB_UI.clear();
+    if (window.NEWS_UI && a !== 'novedades') window.NEWS_UI.clear();
+    if (a === 'novedades') return window.NEWS_UI.render(view);
     if (a === 'onboarding') return window.ONB_UI.render(view);
     if (a === 'aprende') return window.LEARN_UI.renderLearn(view);
     if (a === 'ruta') return window.LEARN_UI.renderRoute(view, b);

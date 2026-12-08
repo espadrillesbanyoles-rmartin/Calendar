@@ -13,9 +13,10 @@ app.http('progressReport', {
       const t = await table('copilothubprogress');
       const users = {};
       for await (const e of t.listEntities()) {
-        const u = users[e.partitionKey] = users[e.partitionKey] || { user: e.partitionKey, dept: '', role: '', transcript: '', done: {} };
+        const u = users[e.partitionKey] = users[e.partitionKey] || { user: e.partitionKey, dept: '', role: '', transcript: '', done: {}, feedback: {} };
         if (e.rowKey === 'profile') { u.dept = e.dept || ''; u.role = e.role || ''; u.transcript = e.transcript || ''; }
         else if (e.rowKey.startsWith('step|')) u.done[e.rowKey.slice(5)] = e.ts || 0;
+        else if (e.rowKey.startsWith('fb|')) u.feedback[e.rowKey.slice(3)] = { rating: e.rating, minutes: e.minutes, comment: e.comment || '', ts: e.ts };
       }
       return json(200, { generated: new Date().toISOString(), users: Object.values(users) });
     } catch (err) {

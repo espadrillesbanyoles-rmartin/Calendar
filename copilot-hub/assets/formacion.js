@@ -79,7 +79,10 @@
       ['Onboarding IT completado', `${onbDone}`, `${pct(users.length ? onbDone / users.length : 0)} · medio ${pct(users.reduce((t, u) => t + u.onb, 0) / n)}`],
       ['Nivel medio Copilot', avgLvl.toFixed(1).replace('.', ','), `${lvl2} con nivel 2 o más`],
       ['Itinerario medio', pct(users.reduce((t, u) => t + u.learn, 0) / n), 'pasos completados'],
-      ['Sin actividad 14 días', inactive, 'necesitan un empujón']
+      ['Sin actividad 14 días', inactive, 'necesitan un empujón'],
+      ...(() => { const fbs = users.flatMap(u => Object.values(u.feedback || {})); const avg = fbs.length ? fbs.reduce((t, f) => t + f.rating, 0) / fbs.length : 0;
+        const perUser = users.map(u => Object.values(u.feedback || {}).reduce((m, f) => Math.max(m, f.minutes || 0), 0)); const hrs = perUser.reduce((t, m) => t + m, 0) / 60;
+        return [['Valoración media', fbs.length ? avg.toFixed(1).replace('.', ',') + ' ★' : '—', `${fbs.length} valoraciones de rutas`], ['Ahorro estimado', hrs.toFixed(0) + ' h/sem', 'declarado por los participantes']]; })()
     ].map(([l, v, s]) => `<div class="kpi"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
 
     // Distribución por nivel
@@ -113,7 +116,7 @@
 
     // Rutas
     const base = users.length ? users : [];
-    $('routes').innerHTML = `<thead><tr><th>Ruta</th><th>Nivel</th><th>Recursos Learn</th><th class="num">Iniciada</th><th class="num">Completada</th><th>% de participantes</th></tr></thead><tbody>` +
+    $('routes').innerHTML = `<thead><tr><th>Ruta</th><th>Nivel</th><th>Recursos Learn</th><th class="num">Iniciada</th><th class="num">Completada</th><th>% de participantes</th><th class="num">Valoración</th><th class="num">Ahorro medio</th></tr></thead><tbody>` +
       LRN.ROUTES.map(r => {
         const target = base.filter(u => LRN.applies(r, { dept: u.dept, role: u.role }));
         const started = target.filter(u => LRN.routePct(r, u.done) > 0).length;
@@ -121,8 +124,14 @@
         const learn = r.steps.filter(s => s.type === 'learn');
         return `<tr><td><a href="index.html#/ruta/${r.id}">${esc(r.title)}</a>${r.audience ? ' <span class="pill">⭐ Directores</span>' : ''}</td><td>${lvlBadge(r.level)}</td>
           <td class="small">${learn.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.title.replace(/^(Módulo|Ruta|Ruta de Learn): /, ''))}</a>`).join('<br>') || '—'}</td>
-          <td class="num">${started}</td><td class="num">${comp}</td><td>${bar(target.length ? comp / target.length : 0, LRN.LEVELS[r.level].color)}</td></tr>`;
+          <td class="num">${started}</td><td class="num">${comp}</td><td>${bar(target.length ? comp / target.length : 0, LRN.LEVELS[r.level].color)}</td>
+          ${(() => { const f = target.map(u => (u.feedback || {})[r.id]).filter(Boolean); return f.length ? `<td class="num">${(f.reduce((t, x) => t + x.rating, 0) / f.length).toFixed(1).replace('.', ',')} ★ <span class="muted small">(${f.length})</span></td><td class="num">${Math.round(f.reduce((t, x) => t + x.minutes, 0) / f.length)} min/sem</td>` : '<td class="num muted">—</td><td class="num muted">—</td>'; })()}</tr>`;
       }).join('') + '</tbody>';
+
+    // Comentarios
+    const comments = users.flatMap(u => Object.entries(u.feedback || {}).filter(([, f]) => f.comment).map(([rid, f]) => ({ u, rid, f }))).sort((a, b) => b.f.ts - a.f.ts).slice(0, 30);
+    $('comments').innerHTML = comments.map(c => { const r = LRN.ROUTES.find(x => x.id === c.rid);
+      return `<div class="recent"><div><span>${'★'.repeat(c.f.rating)}</span><span><b>${esc(r ? r.title : c.rid)}</b> · ${esc(c.u.name)}<br>${esc(c.f.comment)}</span></div></div>`; }).join('') || '<p class="muted">Todavía no hay comentarios.</p>';
 
     // Seguimiento
     const follow = users.filter(u => now - u.last > 14 * DAY && u.level < 2).map(u => ({ u, why: `Sin avances desde ${when(u.last)} · onboarding ${pct(u.onb)} · nivel ${u.level}` }));
@@ -152,9 +161,11 @@
   function csv() {
     const expected = parseExpected();
     const q = v => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [['usuario', 'nombre', 'area', 'rol', 'onboarding_pct', 'nivel', 'nivel_nombre', 'itinerario_pct', 'rutas_completadas', 'rutas_total', 'ultimo_avance', 'expediente_learn'].join(';')];
+    const lines = [['usuario', 'nombre', 'area', 'rol', 'onboarding_pct', 'nivel', 'nivel_nombre', 'itinerario_pct', 'rutas_completadas', 'rutas_total', 'ultimo_avance', 'expediente_learn', 'valoracion_media', 'ahorro_min_semana'].join(';')];
     state.users.map(u => enrich(u, expected)).forEach(u => lines.push([u.user, u.name, deptName(u.dept), u.role, Math.round(u.onb * 100), u.level, LRN.LEVELS[u.level].name,
-      Math.round(u.learn * 100), u.routesDone, u.routesTotal, u.last ? new Date(u.last).toISOString().slice(0, 10) : '', u.transcript || ''].map(q).join(';')));
+      Math.round(u.learn * 100), u.routesDone, u.routesTotal, u.last ? new Date(u.last).toISOString().slice(0, 10) : '', u.transcript || '',
+      (() => { const f = Object.values(u.feedback || {}); return f.length ? (f.reduce((t, x) => t + x.rating, 0) / f.length).toFixed(1) : ''; })(),
+      Object.values(u.feedback || {}).reduce((m, f) => Math.max(m, f.minutes || 0), 0)].map(q).join(';')));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
     a.download = 'campus-digital-progreso.csv'; a.click();
@@ -175,7 +186,9 @@
       ONB.planFor(prof).forEach(task => { if (!task.route && !task.level && rnd() < Math.min(1, skill * 1.6)) done[ONB.key(task)] = (t += rnd() * DAY); });
       LRN.routesFor(prof).forEach((r, ri) => r.steps.forEach((s, si) => { if ((ri + si / 10) / LRN.routesFor(prof).length < skill) done[r.id + ':' + s.id] = (t += rnd() * DAY); }));
       Object.keys(done).forEach(k => { if (done[k] > now - lastAgo) done[k] = now - lastAgo - rnd() * DAY; });
-      return { user: `${nm}.${dept}@ejemplo.com`, dept, role, transcript: rnd() < 0.3 ? 'https://learn.microsoft.com/es-es/users/ejemplo/transcript/demo' : '', done };
+      const feedback = {}; const COM = ['Muy práctico, lo uso a diario', 'Me gustaría más ejemplos de mi área', 'El test es demasiado fácil', 'Me ha ahorrado mucho tiempo con las actas', ''];
+      LRN.routesFor(prof).forEach(r => { if (LRN.routeDone(r, done) && rnd() < 0.7) feedback[r.id] = { rating: 3 + Math.floor(rnd() * 3), minutes: [15, 30, 30, 60, 120][Math.floor(rnd() * 5)], comment: COM[Math.floor(rnd() * COM.length)], ts: now - rnd() * 20 * DAY }; });
+      return { feedback, user: `${nm}.${dept}@ejemplo.com`, dept, role, transcript: rnd() < 0.3 ? 'https://learn.microsoft.com/es-es/users/ejemplo/transcript/demo' : '', done };
     });
   }
 
