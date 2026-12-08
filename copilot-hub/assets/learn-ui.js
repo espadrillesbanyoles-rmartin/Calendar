@@ -83,7 +83,7 @@
   function stepBody(r, s) {
     const k = r.id + ':' + s.id, done = !!PR.done[k];
     const toggle = label => `<button class="btn sm ${done ? 'ghost' : ''}" data-step="${r.id}:${s.id}" data-val="${done ? 0 : 1}">${done ? '↺ Desmarcar' : label}</button>`;
-    if (s.type === 'learn') return `<div class="row-actions"><a class="btn sm ghost" href="${s.url}" target="_blank" rel="noopener" data-learn="${r.id}:${s.id}">Abrir en Microsoft Learn ↗</a>${toggle('He completado este recurso')}</div>`;
+    if (s.type === 'learn') return learnEvidence(r, s);
     if (s.type === 'hub') {
       const links = s.post ? `<a class="btn sm ghost" href="#/post/${s.post}">Leer el artículo</a>`
         : (() => {
@@ -107,6 +107,21 @@
         ${done ? `<p class="callout tip small">✓ Correcto. ${esc(s.hint)}</p>` : ''}`;
     }
     return '';
+  }
+
+  const EV = { pending: ['Pendiente de validar', 'prog'], approved: ['Validada por Formación', 'ok'], rejected: ['Rechazada', 'bad'] };
+  function learnEvidence(r, s) {
+    const k = r.id + ':' + s.id, ev = PR.evidence[k], done = !!PR.done[k];
+    const open = `<a class="btn sm ghost" href="${s.url}" target="_blank" rel="noopener">Abrir en Microsoft Learn ↗</a>`;
+    const picker = label => `<label class="btn sm upl">${label}<input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" data-evidence="${k}" hidden></label>`;
+    const help = `<p class="small muted">Para marcarlo como completado, <b>sube tu evidencia</b>: el certificado (si el recurso lo emite) o una captura/PDF de la insignia o el trofeo en tu perfil de Microsoft Learn (<i>Perfil › Logros</i>), donde se vea tu nombre. PDF o imagen, máximo 3 MB.</p>`;
+    if (ev && ev.status === 'rejected') return `<div class="callout warn small">Tu evidencia "${esc(ev.filename)}" fue rechazada: <b>${esc(ev.note || 'sin motivo')}</b>. Sube una nueva.</div>${help}<div class="row-actions">${open}${picker('⬆ Subir nueva evidencia')}</div>`;
+    if (done && ev) {
+      const [lab, cls] = EV[ev.status] || EV.pending;
+      const view = PR.mode === 'api' ? `<a href="${PR.evidenceUrl(r.id, s.id)}" target="_blank" rel="noopener">Ver</a>` : '';
+      return `<div class="evid"><span>📎 ${esc(ev.filename)}</span><span class="st ${cls}">${lab}</span>${view}${ev.status !== 'approved' ? picker('Sustituir') : ''}</div>${ev.local ? '<p class="small muted">Vista previa: el archivo no se envía; en Azure se guardará de forma privada para Formación.</p>' : ''}`;
+    }
+    return `${help}<div class="row-actions">${open}${picker('⬆ Subir evidencia y completar')}</div>`;
   }
 
   function renderRoute(id) {
@@ -191,6 +206,19 @@
       return;
     }
     if (e.target.closest('[data-goprofile]')) setTimeout(() => { const p = document.getElementById('perfil'); p && p.scrollIntoView({ behavior: 'smooth' }); }, 50);
+  });
+
+  document.addEventListener('change', async e => {
+    const inp = e.target.closest('[data-evidence]');
+    if (!inp || !inp.files || !inp.files[0]) return;
+    const [route, step] = inp.dataset.evidence.split(':');
+    const before = LRN.levelOf(PR.done, PR.profile);
+    toast('Subiendo evidencia…');
+    try {
+      await PR.uploadEvidence(route, step, inp.files[0]);
+      const after = LRN.levelOf(PR.done, PR.profile);
+      toast(after > before ? `🎉 ¡Has subido a Nivel ${after} · ${lvl(after).name}!` : '✓ Evidencia subida. Formación la validará.');
+    } catch (err) { toast('⚠️ ' + err.message); inp.value = ''; }
   });
 
   PR.onChange(rerender);

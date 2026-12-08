@@ -355,3 +355,9 @@ table.cal th { background: var(--navy); }
   .user { margin-left: auto; font-size: 12px; }
   .wrap { padding: 18px 14px 50px; }
 }
+
+/* Evidencias de Microsoft Learn */
+.upl { cursor: pointer; }
+.evid { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 10px; }
+.evid .upl { margin-left: auto; }
+.st.bad { background: #FDECEA; color: #B23A3A; }

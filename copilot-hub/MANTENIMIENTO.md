@@ -34,3 +34,9 @@ Acciones: rehacer las rutas con valoración < 3,5; crear rutas para lo que más 
 - **Lenguaje**: español claro, orientado a la acción ("qué hacer"), sin jerga.
 - **IDs estables**: nunca cambies el `id` de un artículo, ruta, paso o tarea publicada: es la clave del progreso de las personas. Para retirar contenido, déjalo de enlazar en lugar de borrarlo.
 - **Seguridad y RGPD**: ningún ejemplo con datos reales de personas, clientes o proveedores.
+
+## Evidencias de Microsoft Learn (semanal)
+
+- Revisa en el panel de Formación las evidencias **pendientes** (objetivo: menos de 5 días hábiles).
+- Valida si el documento es del recurso correcto y se ve el nombre de la persona; si no, recházala indicando el motivo.
+- Al añadir o cambiar un recurso de Learn en `assets/learning.js`, regenera `api/src/learn-steps.json` (`cd api && npm run sync`).

@@ -4,7 +4,7 @@
         | { action: 'profile', dept, role, transcript }
         | { action: 'feedback', route, rating (1-5), minutes (ahorro semanal), comment } */
 const { app } = require('@azure/functions');
-const { table, principal, json } = require('../shared');
+const { table, principal, json, LEARN_STEPS } = require('../shared');
 
 const TABLE = 'copilothubprogress';
 const ID = /^[a-z0-9\-]{1,40}$/;
@@ -24,13 +24,14 @@ app.http('progress', {
     try {
       const t = await table(TABLE);
       if (request.method === 'GET') {
-        const done = {}, feedback = {}; let profile = { dept: '', role: '', transcript: '' };
+        const done = {}, feedback = {}, evidence = {}; let profile = { dept: '', role: '', transcript: '' };
         for await (const e of t.listEntities({ queryOptions: { filter: `PartitionKey eq '${email.replace(/'/g, "''")}'` } })) {
           if (e.rowKey === 'profile') profile = { dept: e.dept || '', role: e.role || '', transcript: e.transcript || '' };
           else if (e.rowKey.startsWith('step|')) done[e.rowKey.slice(5)] = e.ts || 0;
+          else if (e.rowKey.startsWith('ev|')) evidence[e.rowKey.slice(3)] = { status: e.status, filename: e.filename, size: e.size, ts: e.ts, note: e.note || '' };
           else if (e.rowKey.startsWith('fb|')) feedback[e.rowKey.slice(3)] = { rating: e.rating, minutes: e.minutes, comment: e.comment || '', ts: e.ts };
         }
-        return json(200, { user: email, profile, done, feedback });
+        return json(200, { user: email, profile, done, feedback, evidence });
       }
 
       let body;
@@ -38,6 +39,7 @@ app.http('progress', {
 
       if (body.action === 'step') {
         if (!ID.test(String(body.route)) || !ID.test(String(body.step))) return json(400, { error: 'Paso no válido' });
+        if (LEARN_STEPS.has(`${body.route}:${body.step}`)) return json(400, { error: 'Este recurso de Microsoft Learn se completa subiendo la evidencia (certificado, insignia o trofeo).' });
         const rowKey = `step|${body.route}:${body.step}`;
         if (body.done) await t.upsertEntity({ partitionKey: email, rowKey, ts: Date.now() }, 'Replace');
         else { try { await t.deleteEntity(email, rowKey); } catch (e) { if (e.statusCode !== 404) throw e; } }

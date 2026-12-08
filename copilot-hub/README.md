@@ -68,13 +68,16 @@ Edita `assets/onboarding.js`:
 Edita `assets/learning.js` (niveles, rutas y pasos). Los enlaces de Learn no llevan idioma: Microsoft redirige al del usuario.
 
 **Seguimiento de Microsoft Learn**: Microsoft Learn no ofrece una API para leer el progreso individual de los empleados. Por eso:
-1. Cada persona marca en el portal el recurso de Learn como completado (y supera el mini-test de la ruta).
+1. **Evidencia obligatoria**: un recurso de Microsoft Learn solo queda completado cuando la persona **sube su certificado** o una captura/PDF de la insignia o el trofeo (Learn › Perfil › Logros) donde se vea su nombre. PDF, PNG, JPG o WEBP de hasta 3 MB. La API rechaza marcar esos pasos de otra forma.
+   - El archivo se guarda en el contenedor **privado** de Blob Storage `copilothub-evidencias` (misma cuenta de almacenamiento), en una carpeta por persona seudonimizada. Solo lo ven su autor y los roles `formacion`/`admin`.
+   - Formación valida o rechaza (con motivo) desde *Evidencias de Microsoft Learn por validar* en su panel. Si la rechaza, el paso vuelve a pendiente y la persona ve el motivo y puede subir otra.
+   - La lista de pasos de Learn que exigen evidencia (`api/src/learn-steps.json`) se genera desde `assets/learning.js` con `npm run sync` dentro de `api/`. Si añades un recurso de Learn, ejecútalo y sube el JSON.
 2. Puede pegar en *Mi perfil* el **enlace de su expediente de Learn** (Learn › Perfil › Expediente › Compartir vínculo), que Formación ve en su panel para verificar.
 3. Si necesitáis asignaciones y registros oficiales de cursos, valorad **Viva Learning** (con Microsoft Learn y vuestro LMS como proveedores); este portal puede convivir con él.
 
 **Roles**: asigna `formacion` a las personas de Formación/RRHH (Static Web App → Administración de roles → Invitar). `admin` también ve el panel de Formación.
 
-**Datos guardados** (tabla `copilothubprogress`): por persona, área, rol, enlace al expediente de Learn y fecha de cada paso completado.
+**Datos guardados** (tabla `copilothubprogress`): por persona, área, rol, enlace al expediente de Learn, fecha de cada paso completado y estado de cada evidencia (los archivos van a Blob Storage). Borra las evidencias de quien deje la empresa según vuestra política de conservación.
 
 ## Analítica de uso y panel de administración
 

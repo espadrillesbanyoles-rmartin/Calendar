@@ -63,6 +63,13 @@
       ]
     },
     {
+      "route": "/api/evidence-review",
+      "allowedRoles": [
+        "formacion",
+        "admin"
+      ]
+    },
+    {
       "route": "/api/*",
       "allowedRoles": [
         "authenticated"

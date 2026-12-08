@@ -8,7 +8,9 @@
     get: k => { try { return localStorage.getItem('copilothub.formacion.' + k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem('copilothub.formacion.' + k, v); } catch (e) {} }
   };
-  const state = { users: [], demo: false, sel: null, sort: ['level', -1] };
+  const state = { users: [], demo: false, sel: null, sort: ['level', -1], evFilter: 'pending' };
+  const EVST = { pending: ['Pendiente', 'prog'], approved: ['Validada', 'ok'], rejected: ['Rechazada', 'bad'] };
+  const stepInfo = k => { const [rid, sid] = k.split(':'); const r = LRN.ROUTES.find(x => x.id === rid); const st = r && r.steps.find(x => x.id === sid); return { rid, sid, r, st }; };
   const DAY = 864e5;
 
   const pct = p => Math.round(p * 100) + '%';
@@ -79,6 +81,7 @@
       ['Onboarding IT completado', `${onbDone}`, `${pct(users.length ? onbDone / users.length : 0)} · medio ${pct(users.reduce((t, u) => t + u.onb, 0) / n)}`],
       ['Nivel medio Copilot', avgLvl.toFixed(1).replace('.', ','), `${lvl2} con nivel 2 o más`],
       ['Itinerario medio', pct(users.reduce((t, u) => t + u.learn, 0) / n), 'pasos completados'],
+      ['Evidencias por validar', users.reduce((t, u) => t + Object.values(u.evidence || {}).filter(e => e.status === 'pending').length, 0), 'certificados de Microsoft Learn'],
       ['Sin actividad 14 días', inactive, 'necesitan un empujón'],
       ...(() => { const fbs = users.flatMap(u => Object.values(u.feedback || {})); const avg = fbs.length ? fbs.reduce((t, f) => t + f.rating, 0) / fbs.length : 0;
         const perUser = users.map(u => Object.values(u.feedback || {}).reduce((m, f) => Math.max(m, f.minutes || 0), 0)); const hrs = perUser.reduce((t, m) => t + m, 0) / 60;
@@ -98,6 +101,21 @@
         <td class="num">${m('level').toFixed(1).replace('.', ',')}</td><td>${bar(m('onb'), '#2F6F8F')}</td><td>${bar(m('learn'))}</td></tr>`;
     }).join('');
     $('areas').innerHTML = `<thead><tr><th>Área</th><th class="num">Personas</th><th class="num">Directores</th><th class="num">Nivel medio</th><th>Onboarding</th><th>Itinerario</th></tr></thead><tbody>${areaRows || '<tr><td colspan="6" class="muted">Sin datos.</td></tr>'}</tbody>`;
+
+    // Evidencias de Microsoft Learn
+    const evs = users.flatMap(u => Object.entries(u.evidence || {}).map(([key, e]) => ({ u, key, e })))
+      .filter(x => state.evFilter === 'all' || x.e.status === state.evFilter).sort((a, b) => a.e.ts - b.e.ts);
+    const tabs = [['pending', 'Pendientes'], ['rejected', 'Rechazadas'], ['approved', 'Validadas'], ['all', 'Todas']]
+      .map(([v, l]) => `<button class="btn sm ${state.evFilter === v ? '' : 'ghost'}" data-evf="${v}">${l}</button>`).join(' ');
+    $('evidence').innerHTML = `<caption style="text-align:left;padding-bottom:8px">${tabs}</caption><thead><tr><th>Persona</th><th>Recurso</th><th>Archivo</th><th class="num">Subida</th><th>Estado</th><th>Acción</th></tr></thead><tbody>` +
+      (evs.map(({ u, key, e }) => { const { rid, sid, r, st } = stepInfo(key); const [lab, cls] = EVST[e.status] || EVST.pending;
+        const url = `/api/evidence?route=${encodeURIComponent(rid)}&step=${encodeURIComponent(sid)}&user=${encodeURIComponent(u.user)}`;
+        const file = state.demo ? `📎 ${esc(e.filename)}` : `<a href="${url}" target="_blank" rel="noopener">📎 ${esc(e.filename)}</a>`;
+        const act = e.status === 'pending' ? `<div class="evact" data-ev="${esc(u.user)}|${esc(key)}"><button class="btn sm" data-evd="approved">✓ Validar</button> <input class="search" placeholder="Motivo si rechazas" style="min-width:150px;padding:6px 10px"> <button class="btn sm ghost" data-evd="rejected">Rechazar</button></div>`
+          : `<span class="small muted">${e.reviewer ? 'por ' + esc(e.reviewer) : ''}${e.note ? ' · ' + esc(e.note) : ''}</span>`;
+        return `<tr><td>${esc(u.name)}<br><span class="muted small">${esc(deptName(u.dept))}</span></td><td class="small">${esc(r ? r.title : rid)}<br><span class="muted">${esc(st ? st.title : sid)}</span></td>
+          <td class="small">${file}</td><td class="num">${when(e.ts)}</td><td><span class="st ${cls}">${lab}</span></td><td>${act}</td></tr>`; }).join('') ||
+        `<tr><td colspan="6" class="muted">${state.evFilter === 'pending' ? 'No hay evidencias pendientes. 🎉' : 'Sin evidencias.'}</td></tr>`) + '</tbody>';
 
     // Personas
     const [k, dir] = state.sort;
@@ -155,6 +173,7 @@
       ${LRN.routesFor(prof).map(r => { const p = LRN.routePct(r, u.done);
         const end = LRN.routeDone(r, u.done) ? Math.max(...r.steps.map(s => u.done[r.id + ':' + s.id])) : 0;
         return `<div class="hbar" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 80px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.title)}">${LRN.LEVELS[r.level].icon} ${esc(r.title)}</span><div class="track"><div class="fill" style="width:${p * 100}%;background:${LRN.LEVELS[r.level].color}"></div></div><span class="v">${end ? when(end) : pct(p)}</span></div>`; }).join('')}
+      ${Object.keys(u.evidence || {}).length ? `<h4 style="margin:12px 0 4px;font-size:13px">Evidencias de Microsoft Learn</h4><ul class="small" style="margin:0;padding-left:18px">${Object.entries(u.evidence).map(([key, e]) => { const { st } = stepInfo(key); const [lab, cls] = EVST[e.status] || EVST.pending; return `<li>${esc(st ? st.title : key)} · <span class="st ${cls}">${lab}</span></li>`; }).join('')}</ul>` : ''}
       ${plan.filter(t => !ONB.isDone(t, u.done, prof)).length ? `<details style="margin-top:10px"><summary class="small" style="cursor:pointer">Tareas de onboarding pendientes</summary><ul class="small">${plan.filter(t => !ONB.isDone(t, u.done, prof)).map(t => `<li>${esc(t.title)}</li>`).join('')}</ul></details>` : ''}`;
   }
 
@@ -188,7 +207,12 @@
       Object.keys(done).forEach(k => { if (done[k] > now - lastAgo) done[k] = now - lastAgo - rnd() * DAY; });
       const feedback = {}; const COM = ['Muy práctico, lo uso a diario', 'Me gustaría más ejemplos de mi área', 'El test es demasiado fácil', 'Me ha ahorrado mucho tiempo con las actas', ''];
       LRN.routesFor(prof).forEach(r => { if (LRN.routeDone(r, done) && rnd() < 0.7) feedback[r.id] = { rating: 3 + Math.floor(rnd() * 3), minutes: [15, 30, 30, 60, 120][Math.floor(rnd() * 5)], comment: COM[Math.floor(rnd() * COM.length)], ts: now - rnd() * 20 * DAY }; });
-      return { feedback, user: `${nm}.${dept}@ejemplo.com`, dept, role, transcript: rnd() < 0.3 ? 'https://learn.microsoft.com/es-es/users/ejemplo/transcript/demo' : '', done };
+      const evidence = {}; const FILES = ['insignia-learn.png', 'trofeo-copilot.pdf', 'logros-learn.jpg', 'certificado.pdf'];
+      Object.keys(done).filter(k => LRN.LEARN_KEYS ? LRN.LEARN_KEYS.has(k) : (stepInfo(k).st || {}).type === 'learn').forEach(k => {
+        const x = rnd(); evidence[k] = { status: x < 0.12 ? 'pending' : x < 0.93 ? 'approved' : 'rejected', filename: FILES[Math.floor(rnd() * FILES.length)], size: 200000, ts: done[k], note: x >= 0.93 ? 'No se ve el nombre del participante' : '', reviewer: x >= 0.12 ? 'formacion@ejemplo.com' : '' };
+        if (evidence[k].status === 'rejected') delete done[k];
+      });
+      return { evidence, feedback, user: `${nm}.${dept}@ejemplo.com`, dept, role, transcript: rnd() < 0.3 ? 'https://learn.microsoft.com/es-es/users/ejemplo/transcript/demo' : '', done };
     });
   }
 
@@ -199,7 +223,23 @@
   $('fQ').addEventListener('input', render);
   $('reload').addEventListener('click', load);
   $('csv').addEventListener('click', csv);
+  async function review(btn) {
+    const box = btn.closest('[data-ev]'), [user, key] = box.dataset.ev.split('|'), [route, step] = key.split(':');
+    const decision = btn.dataset.evd, note = box.querySelector('input').value.trim();
+    if (decision === 'rejected' && !note) { box.querySelector('input').focus(); box.querySelector('input').placeholder = 'Indica el motivo'; return; }
+    const u = state.users.find(x => x.user === user), ev = u && u.evidence[key];
+    if (!state.demo) {
+      btn.disabled = true;
+      const r = await fetch('/api/evidence-review', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user, route, step, decision, note }) });
+      if (!r.ok) { btn.disabled = false; const j = await r.json().catch(() => ({})); return alert(j.error || 'No se pudo guardar la revisión'); }
+    }
+    if (ev) { ev.status = decision; ev.note = note; ev.reviewer = state.demo ? 'tú (demo)' : 'tú'; if (decision === 'rejected') delete u.done[key]; }
+    render();
+  }
+
   document.addEventListener('click', e => {
+    const f = e.target.closest('[data-evf]'); if (f) { state.evFilter = f.dataset.evf; return render(); }
+    const d = e.target.closest('[data-evd]'); if (d) return review(d);
     const h = e.target.closest('[data-sort]');
     if (h) { const key = h.dataset.sort; state.sort = [key, state.sort[0] === key ? -state.sort[1] : (key === 'name' || key === 'dept' ? 1 : -1)]; return render(); }
     const tr = e.target.closest('tr[data-user]');

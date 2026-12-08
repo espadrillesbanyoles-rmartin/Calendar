@@ -45,3 +45,9 @@ table.t tr.click { cursor: pointer; }
 table.t td .lvl { white-space: nowrap; }
 .cols.wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 @media (max-width: 900px) { .cols.wide { grid-template-columns: 1fr; } .cols { grid-template-columns: 1fr; } .hbar { grid-template-columns: 100px minmax(0,1fr) 60px; } }
+
+/* Evidencias por validar */
+#evbox .scroll { max-height: 460px; overflow: auto; }
+.evact { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+.evact input { width: 170px; }
+.evact .btn { white-space: nowrap; }
