@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onboarding IT</title>
+  <meta name="description" content="Onboarding IT: plan de incorporación por área y rol, con progreso.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="in">
+      <a class="brand" href="#/"><span class="logo">🧭</span> Onboarding IT</a>
+      <nav class="nav">
+        <a href="#/" data-r="plan">Mi plan</a>
+        <a href="#/perfiles" data-r="perfiles">Planes por perfil</a>
+        <a href="#/ayuda" data-r="ayuda">Ayuda IT</a>
+        <a id="campusLink" href="#" target="_blank" rel="noopener" hidden>Campus Digital ↗</a>
+      </nav>
+      <div class="user" id="user"></div>
+    </div>
+  </header>
+  <main class="wrap" id="view"></main>
+  <footer class="foot">Tu progreso se guarda con tu usuario para que IT y RRHH puedan acompañar tu incorporación.</footer>
+  <script src="assets/onboarding.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
