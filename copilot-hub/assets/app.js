@@ -112,6 +112,24 @@
     });
   }
 
+  /* Iconos de los agentes (SVG propios, trazo blanco sobre color) */
+  const AG_ICON = {
+    search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    spark: '<path d="M4 5h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-4 3v-3H4z"/><path d="M19 2v4M17 4h4"/>',
+    pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+    meeting: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 19c.3-2.6 2-4.5 4.5-4.5 2 0 3.5 1.5 3.5 4"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+    check: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>',
+    board: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M5 8h2M11 8h2M17 8h2M11 12h2"/>'
+  };
+  const agIcon = (a, size) => `<span class="ag-ico" style="--c:${a.color};--s:${size || 44}px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AG_ICON[a.icon]}</svg></span>`;
+  const agCard = (k, compact) => { const a = D.AGENTS[k]; return compact
+    ? `<a class="ag-chip" href="#/post/agentes-microsoft" data-ag="${k}">${agIcon(a, 34)}<span><b>${esc(a.name)}</b><small>${esc(a.where)}</small></span></a>`
+    : `<div class="ag-card" id="ag-${k}">${agIcon(a)}<div><b>${esc(a.name)}</b> <span class="pill">${esc(a.where)}</span><p>${esc(a.short)}</p></div></div>`; };
+
   function block(b) {
     const [type, v] = b;
     switch (type) {
@@ -121,6 +139,9 @@
       case 'steps': return `<ol class="steps">${v.map(i => `<li>${i}</li>`).join('')}</ol>`;
       case 'tip': return `<div class="callout tip">💡 ${v}</div>`;
       case 'warn': return `<div class="callout warn">⚠️ ${v}</div>`;
+      case 'agents': return `<div class="ag-grid">${(v === 'all' ? Object.keys(D.AGENTS) : v).map(k => agCard(k, true)).join('')}</div>`;
+      case 'agentcards': return `<div class="ag-cards">${v.map(k => agCard(k)).join('')}</div>`;
+      case 'agent': { const a = D.AGENTS[v]; return `<h2 class="ag-h" id="ag-${v}">${agIcon(a, 40)}<span>${esc(a.name)}<small>${esc(a.where)}</small></span></h2>`; }
       case 'prompt': {
         const ref = ALL_PROMPTS.find(p => p.text === v.text && p.t === v.t);
         return promptHTML(ref || v, false);
@@ -278,7 +299,11 @@
     renderHome(null);
   }
 
-  document.addEventListener('click', e => { if (e.target.closest('[data-print]')) window.print(); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-print]')) window.print();
+    const ag = e.target.closest('[data-ag]');
+    if (ag && location.hash === '#/post/agentes-microsoft') { e.preventDefault(); const t = document.getElementById('ag-' + ag.dataset.ag); t && t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
   if (window.HUB_PROGRESS) window.HUB_PROGRESS.onChange(() => { if (/^#?\/?$/.test(location.hash)) renderHome(null); });
   window.addEventListener('hashchange', () => { state.q = ''; route(); });
   route();

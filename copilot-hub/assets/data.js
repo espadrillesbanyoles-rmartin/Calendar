@@ -27,6 +27,21 @@ window.COPILOT_DATA = (function () {
     bc:          { name: 'Business Central',     color: '#0E7C86', icon: '🧾' }
   };
 
+  /* Agentes de Microsoft incluidos en Copilot (artículo 'agentes-microsoft').
+     Iconos propios del portal (no son los logotipos oficiales de Microsoft). */
+  const AGENTS = {
+    researcher:  { name: 'Researcher',      where: 'Copilot Chat', color: 'var(--navy)',  icon: 'search',   short: 'Investiga con tus datos y la web y entrega un informe con fuentes.' },
+    analyst:     { name: 'Analyst',         where: 'Copilot Chat', color: 'var(--mint)',  icon: 'chart',    short: 'Analiza Excel y CSV como un analista: cálculos, tendencias y gráficos.' },
+    prompt:      { name: 'Prompt Coach',    where: 'Copilot Chat', color: 'var(--sky)',   icon: 'spark',    short: 'Convierte una petición vaga en un buen prompt y te explica por qué. También en Copilot Chat sin licencia de Microsoft 365 Copilot.' },
+    writing:     { name: 'Writing Coach',   where: 'Copilot Chat', color: 'var(--coral)', icon: 'pen',      short: 'Revisa tono, claridad, gramática y estilo de correos, informes y presentaciones.' },
+    idea:        { name: 'Idea Coach',      where: 'Copilot Chat', color: 'var(--sun)',   icon: 'bulb',     short: 'Genera, cuestiona y mejora ideas. No verifica datos.' },
+    learning:    { name: 'Learning Coach',  where: 'Copilot Chat', color: 'var(--lilac)', icon: 'cap',      short: 'Te ayuda a entender un tema y a preparar un plan de estudio.' },
+    facilitator: { name: 'Facilitator',     where: 'Teams',        color: 'var(--navy)',  icon: 'meeting',  short: 'Propone la agenda, toma notas en directo, controla el tiempo y recoge decisiones y tareas de la reunión.' },
+    interpreter: { name: 'Interpreter',     where: 'Teams',        color: 'var(--sky)',   icon: 'globe',    short: 'Interpretación simultánea de voz en reuniones: cada persona habla y escucha en su idioma (hasta nueve).' },
+    surveys:     { name: 'Surveys',         where: 'Forms',        color: 'var(--mint)',  icon: 'check',    short: 'Crea encuestas a partir de una descripción o un documento, las distribuye y resume los resultados.' },
+    project:     { name: 'Project Manager', where: 'Planner',      color: 'var(--coral)', icon: 'board',    short: 'Convierte objetivos en planes con tareas, asigna y sigue el avance. En vista previa, en inglés y con Planner Premium o Project.' }
+  };
+
   const POSTS = [
   /* ===================================================================
      CONFIGURACIÓN
@@ -755,17 +770,18 @@ Con mi puesto ([puesto]), los objetivos de mi área ([objetivos]) y mis priorida
     summary: 'Researcher, Analyst, los coaches, Facilitator, Interpreter, Surveys y Project Manager: para qué sirve cada agente de Microsoft y un prompt para estrenarlo.',
     body: [
       ['p', 'Además del chat normal, Copilot incluye agentes creados por Microsoft y especializados en una tarea: investigar, analizar datos, mejorar un texto, llevar una reunión… Se abren desde Copilot Chat › Agentes (o "Todos los agentes") y puedes anclar los que más uses. Qué agentes ves depende de tu licencia y de lo que IT haya habilitado.'],
-      ['h', 'Researcher · investigación con fuentes'],
+      ['agents', 'all'],
+      ['agent', 'researcher'],
       ['p', 'Hace una investigación en varios pasos combinando tus correos, reuniones, chats y archivos con información de la web, y entrega un informe con citas. Tarda unos minutos: úsalo para preguntas que antes te llevaban horas. Viene preinstalado con la licencia de Microsoft 365 Copilot.'],
       ['list', ['Informe de un cliente, proveedor o competidor antes de una negociación.', 'Estado de un proyecto a partir de todo lo hablado en correos y reuniones.', 'Comparativa de tendencias de mercado o normativa con fuentes.']],
       P('Informe de cliente antes de una reunión', 'Agente Researcher', '2 h', `
 Prepara un informe sobre [cliente] para mi reunión del [fecha]: relación con nosotros según mis correos, reuniones y documentos (pedidos, incidencias, acuerdos), noticias públicas recientes de la empresa y de su sector, riesgos y oportunidades, y 5 preguntas que debería hacer. Cita las fuentes.`),
-      ['h', 'Analyst · análisis de datos como un analista'],
+      ['agent', 'analyst'],
       ['p', 'Razona paso a paso y ejecuta código (Python) para analizar Excel o CSV: limpia datos, calcula, detecta tendencias y crea gráficos, mostrando lo que ha hecho. Ideal cuando Copilot en Excel se queda corto. Viene preinstalado con la licencia de Microsoft 365 Copilot.'],
       P('Análisis de ventas con Analyst', 'Agente Analyst', '2 h', `
 Analiza /[ventas.xlsx]: evolución mensual por [canal / familia / cliente], comparación con el año anterior, los 10 artículos que más crecen y los que más caen, y cualquier anomalía. Crea 3 gráficos y resume las conclusiones en 5 viñetas para dirección. Explica los supuestos que has hecho.`),
       ['h', 'Los coaches · para pensar y escribir mejor'],
-      ['list', ['Prompt Coach: convierte una petición vaga en un buen prompt y te explica por qué. Disponible también en Copilot Chat sin licencia de Microsoft 365 Copilot.', 'Writing Coach: revisa tono, claridad, gramática y estilo de correos, informes o presentaciones.', 'Idea Coach: genera, cuestiona y mejora ideas (lluvia de ideas, enfoques alternativos). No verifica datos.', 'Learning Coach: te ayuda a entender un tema y a preparar un plan de estudio.']],
+      ['agentcards', ['prompt', 'writing', 'idea', 'learning']],
       P('Mejora mi prompt', 'Agente Prompt Coach', '10 min', `
 Quiero pedirle a Copilot [lo que necesitas, aunque esté mal explicado]. Hazme las preguntas necesarias y después propón el prompt ideal siguiendo objetivo, contexto, fuentes y formato.`),
       P('Revisión de un texto importante', 'Agente Writing Coach', '20 min', `
@@ -773,11 +789,11 @@ Revisa este texto para [destinatario]: claridad, tono [formal / cercano], frases
       P('Lluvia de ideas con criterio', 'Agente Idea Coach', '20 min', `
 Necesito ideas para [reto, p. ej. reducir devoluciones en la tienda online]. Propón 10 ideas variadas, agrupa las 3 más prometedoras, dime qué supuestos debería validar en cada una y cuál probarías primero con poco presupuesto.`),
       ['h', 'En Teams: Facilitator e Interpreter'],
-      ['list', ['Facilitator: se añade a una reunión de Teams, propone la agenda, toma notas en directo, controla el tiempo y recoge decisiones y tareas. Al terminar, todos tienen las notas.', 'Interpreter: interpretación simultánea de voz en reuniones de Teams para que cada persona hable y escuche en su idioma (hasta nueve idiomas). Útil con proveedores y clientes internacionales.']],
+      ['agentcards', ['facilitator', 'interpreter']],
       P('Reunión con Facilitator', 'Teams · Facilitator', '30 min', `
 Facilitator, organiza esta reunión de [duración] sobre [tema]: propón una agenda con tiempos, avísanos si nos desviamos, toma notas y al final resume decisiones, tareas con responsable y fecha, y temas pendientes para la próxima reunión.`),
       ['h', 'Surveys y Project Manager'],
-      ['list', ['Surveys (en Forms): crea encuestas a partir de una descripción o de un documento, las distribuye y resume los resultados.', 'Project Manager (en Planner): convierte objetivos en planes con tareas, asigna y sigue el avance. En vista previa, en inglés y requiere Planner Premium o Project.']],
+      ['agentcards', ['surveys', 'project']],
       P('Encuesta con Surveys', 'Forms · Surveys', '1 h', `
 Crea una encuesta breve (máximo 8 preguntas, 3 minutos) para [colectivo] sobre [tema, p. ej. satisfacción con la formación de Copilot]. Mezcla preguntas de escala y 1 abierta, evita preguntas dirigidas y propón cómo presentar los resultados.`),
       ['tip', 'Para tareas largas que se repiten (ordenar la bandeja, preparar informes semanales), mira también Copilot Cowork. Y si ningún agente encaja, puedes crear el tuyo: ruta "Crea un agente para tu equipo" en Aprende.'],
@@ -885,5 +901,5 @@ Analiza esta tabla exportada de Business Central: identifica los 10 [clientes/ar
   // Fecha de la última revisión editorial completa (ver MANTENIMIENTO.md). Un artículo puede tener su propio 'reviewed'.
   const REVIEWED = '2026-12-08';
 
-  return { DEPTS, POSTS, EDITIONS, REVIEWED };
+  return { DEPTS, POSTS, EDITIONS, REVIEWED, AGENTS };
 })();
