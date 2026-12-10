@@ -120,6 +120,21 @@ window.COPILOT_LEARNING = (function () {
     ]
   },
 
+  {
+    id: 'agentes-microsoft', level: 2, minutes: 95, title: 'Los agentes de Copilot que ya tienes',
+    summary: 'Researcher, Analyst, los coaches y los agentes de Teams: cuándo usar cada uno en tu día a día.',
+    tip: 'Ancla Researcher y Analyst en Copilot Chat: son los dos agentes que más tiempo ahorran.',
+    steps: [
+      { id: 'am1', type: 'learn', title: 'Módulo: Explorar agentes de Microsoft Copilot precompilados', url: L + 'modules/explore-prebuilt-microsoft-365-copilot-agents/', minutes: 57 },
+      { id: 'am2', type: 'hub', title: 'Los agentes de Copilot que ya tienes', post: 'agentes-microsoft', minutes: 9 },
+      { id: 'am3', type: 'practice', title: 'Encarga una investigación a Researcher', prompt: 'agentes-microsoft-1', task: 'Usa Researcher con un cliente, proveedor o proyecto real y revisa las fuentes que cita.' },
+      { id: 'am4', type: 'practice', title: 'Analiza un Excel con Analyst', prompt: 'agentes-microsoft-2', task: 'Sube un Excel de tu trabajo (sin datos personales sensibles) y compara el resultado con tu propio análisis.' },
+      { id: 'am5', type: 'quiz', title: 'Comprobación', question: 'Necesitas un informe con fuentes sobre un proveedor combinando tus correos y noticias de la web. ¿Qué agente usas?',
+        options: ['Writing Coach', 'Researcher', 'Facilitator'], answer: 1,
+        hint: 'Researcher investiga en varios pasos con tus datos de trabajo y la web, y cita las fuentes. Writing Coach mejora textos y Facilitator ayuda en reuniones de Teams.' }
+    ]
+  },
+
   /* ---------------- NIVEL 3 · AVANZADO ---------------- */
   {
     id: 'cowork', level: 3, minutes: 95, title: 'Delega con Cowork',

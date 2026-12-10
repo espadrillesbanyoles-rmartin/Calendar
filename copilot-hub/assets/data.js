@@ -747,6 +747,44 @@ Con mi puesto ([puesto]), los objetivos de mi área ([objetivos]) y mis priorida
     ]
   },
 
+  {
+    id: 'agentes-microsoft',
+    dept: 'general', level: 'Básico', minutes: 9, date: '2026-12-10',
+    apps: ['Copilot Chat', 'Teams', 'Forms', 'Planner'],
+    title: 'Los agentes de Copilot que ya tienes: qué hace cada uno y cuándo usarlo',
+    summary: 'Researcher, Analyst, los coaches, Facilitator, Interpreter, Surveys y Project Manager: para qué sirve cada agente de Microsoft y un prompt para estrenarlo.',
+    body: [
+      ['p', 'Además del chat normal, Copilot incluye agentes creados por Microsoft y especializados en una tarea: investigar, analizar datos, mejorar un texto, llevar una reunión… Se abren desde Copilot Chat › Agentes (o "Todos los agentes") y puedes anclar los que más uses. Qué agentes ves depende de tu licencia y de lo que IT haya habilitado.'],
+      ['h', 'Researcher · investigación con fuentes'],
+      ['p', 'Hace una investigación en varios pasos combinando tus correos, reuniones, chats y archivos con información de la web, y entrega un informe con citas. Tarda unos minutos: úsalo para preguntas que antes te llevaban horas. Viene preinstalado con la licencia de Microsoft 365 Copilot.'],
+      ['list', ['Informe de un cliente, proveedor o competidor antes de una negociación.', 'Estado de un proyecto a partir de todo lo hablado en correos y reuniones.', 'Comparativa de tendencias de mercado o normativa con fuentes.']],
+      P('Informe de cliente antes de una reunión', 'Agente Researcher', '2 h', `
+Prepara un informe sobre [cliente] para mi reunión del [fecha]: relación con nosotros según mis correos, reuniones y documentos (pedidos, incidencias, acuerdos), noticias públicas recientes de la empresa y de su sector, riesgos y oportunidades, y 5 preguntas que debería hacer. Cita las fuentes.`),
+      ['h', 'Analyst · análisis de datos como un analista'],
+      ['p', 'Razona paso a paso y ejecuta código (Python) para analizar Excel o CSV: limpia datos, calcula, detecta tendencias y crea gráficos, mostrando lo que ha hecho. Ideal cuando Copilot en Excel se queda corto. Viene preinstalado con la licencia de Microsoft 365 Copilot.'],
+      P('Análisis de ventas con Analyst', 'Agente Analyst', '2 h', `
+Analiza /[ventas.xlsx]: evolución mensual por [canal / familia / cliente], comparación con el año anterior, los 10 artículos que más crecen y los que más caen, y cualquier anomalía. Crea 3 gráficos y resume las conclusiones en 5 viñetas para dirección. Explica los supuestos que has hecho.`),
+      ['h', 'Los coaches · para pensar y escribir mejor'],
+      ['list', ['Prompt Coach: convierte una petición vaga en un buen prompt y te explica por qué. Disponible también en Copilot Chat sin licencia de Microsoft 365 Copilot.', 'Writing Coach: revisa tono, claridad, gramática y estilo de correos, informes o presentaciones.', 'Idea Coach: genera, cuestiona y mejora ideas (lluvia de ideas, enfoques alternativos). No verifica datos.', 'Learning Coach: te ayuda a entender un tema y a preparar un plan de estudio.']],
+      P('Mejora mi prompt', 'Agente Prompt Coach', '10 min', `
+Quiero pedirle a Copilot [lo que necesitas, aunque esté mal explicado]. Hazme las preguntas necesarias y después propón el prompt ideal siguiendo objetivo, contexto, fuentes y formato.`),
+      P('Revisión de un texto importante', 'Agente Writing Coach', '20 min', `
+Revisa este texto para [destinatario]: claridad, tono [formal / cercano], frases demasiado largas, errores y estructura. Dame primero los 3 cambios más importantes y después la versión corregida. Texto: [pega el texto].`),
+      P('Lluvia de ideas con criterio', 'Agente Idea Coach', '20 min', `
+Necesito ideas para [reto, p. ej. reducir devoluciones en la tienda online]. Propón 10 ideas variadas, agrupa las 3 más prometedoras, dime qué supuestos debería validar en cada una y cuál probarías primero con poco presupuesto.`),
+      ['h', 'En Teams: Facilitator e Interpreter'],
+      ['list', ['Facilitator: se añade a una reunión de Teams, propone la agenda, toma notas en directo, controla el tiempo y recoge decisiones y tareas. Al terminar, todos tienen las notas.', 'Interpreter: interpretación simultánea de voz en reuniones de Teams para que cada persona hable y escuche en su idioma (hasta nueve idiomas). Útil con proveedores y clientes internacionales.']],
+      P('Reunión con Facilitator', 'Teams · Facilitator', '30 min', `
+Facilitator, organiza esta reunión de [duración] sobre [tema]: propón una agenda con tiempos, avísanos si nos desviamos, toma notas y al final resume decisiones, tareas con responsable y fecha, y temas pendientes para la próxima reunión.`),
+      ['h', 'Surveys y Project Manager'],
+      ['list', ['Surveys (en Forms): crea encuestas a partir de una descripción o de un documento, las distribuye y resume los resultados.', 'Project Manager (en Planner): convierte objetivos en planes con tareas, asigna y sigue el avance. En vista previa, en inglés y requiere Planner Premium o Project.']],
+      P('Encuesta con Surveys', 'Forms · Surveys', '1 h', `
+Crea una encuesta breve (máximo 8 preguntas, 3 minutos) para [colectivo] sobre [tema, p. ej. satisfacción con la formación de Copilot]. Mezcla preguntas de escala y 1 abierta, evita preguntas dirigidas y propón cómo presentar los resultados.`),
+      ['tip', 'Para tareas largas que se repiten (ordenar la bandeja, preparar informes semanales), mira también Copilot Cowork. Y si ningún agente encaja, puedes crear el tuyo: ruta "Crea un agente para tu equipo" en Aprende.'],
+      ['warn', 'Los agentes respetan tus permisos: solo usan la información a la que ya tienes acceso. Revisa siempre informes, cifras y conclusiones antes de compartirlos.']
+    ]
+  },
+
   /* ===================================================================
      BUSINESS CENTRAL (onboarding en el ERP y Copilot en Business Central)
      =================================================================== */
