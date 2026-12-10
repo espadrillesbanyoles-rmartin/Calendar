@@ -369,3 +369,6 @@ table.cal th { background: var(--navy); }
 /* Datos visibles solo para administradores (p. ej. origen de un prompt) */
 .admin-only { display: none; }
 body.is-admin .admin-only { display: block; }
+
+/* Logo de Castañer bajo la etiqueta del hero */
+.brand-logo { display: block; height: 34px; width: auto; margin: -4px 0 14px 2px; }

@@ -67,6 +67,7 @@
     return `<section class="hero campus-hero">
         <div class="hero-text">
           <span class="kicker">Formación interna · Campus Digital</span>
+          <img class="brand-logo" src="assets/castaner-logo.png" alt="Castañer">
           <h1>Aprende a trabajar mejor con la tecnología, <span>paso a paso</span>.</h1>
           <p>Un itinerario de Microsoft 365 Copilot adaptado a tu área y rol, con recursos de Microsoft Learn, formación en Business Central, y tips y prompts para ahorrar tiempo cada semana.</p>
           <div class="hero-cta"><a class="btn" href="${nextStep.h}">${esc(nextStep.t)} →</a><span class="small muted">${esc(nextStep.d)}</span></div>
