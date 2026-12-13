@@ -43,7 +43,7 @@
       const u = C.sites[profile.dept];
       h += u ? `<div class="row-actions"><a class="btn sm ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir el sitio de ${esc(DEPTS[profile.dept].name)} ↗</a></div>` : '<p class="small muted">Pide a tu responsable o a IT el enlace al sitio de tu área.</p>';
     }
-    if (t.campus) h += campusUrl(t.campus) ? `<div class="row-actions"><a class="btn sm ghost" href="${esc(campusUrl(t.campus))}" target="_blank" rel="noopener">Ir al Campus Digital ↗</a></div>` : '<p class="small muted">Se hace en el Campus Digital de formación.</p>';
+    if (t.campus) h += campusUrl(t.campus) ? `<div class="row-actions"><a class="btn sm ghost" href="${esc(campusUrl(t.campus))}" target="_blank" rel="noopener">Ir al Campus Tecnológico ↗</a></div>` : '<p class="small muted">Se hace en el Campus Tecnológico de formación.</p>';
     return h;
   }
   const tag = t => t.audience && (t.audience.roles || t.audience.depts || t.audience.bc) ? `<span class="pill">${[
@@ -91,7 +91,7 @@
             <label class="fl">Business Central${sel('oBc', p.bc || '', [['si', 'Sí, lo uso'], ['no', 'No lo uso']], 'Según mi área')}</label>
           </div>
           ${complete ? '' : '<div class="callout warn small">Elige tu área y tu rol para ver tu plan personalizado. Mientras tanto ves las tareas comunes.</div>'}
-          ${next ? `<div class="hero-cta"><a class="btn" href="#/" data-goto="${next.id}">Siguiente: ${esc(next.title)} →</a><span class="small muted">⏱ ${next.minutes} min</span></div>` : '<div class="callout tip">🎉 <b>¡Onboarding completado!</b> Sigue formándote en el Campus Digital.</div>'}
+          ${next ? `<div class="hero-cta"><a class="btn" href="#/" data-goto="${next.id}">Siguiente: ${esc(next.title)} →</a><span class="small muted">⏱ ${next.minutes} min</span></div>` : '<div class="callout tip">🎉 <b>¡Onboarding completado!</b> Sigue formándote en el Campus Tecnológico.</div>'}
           <div class="stats">
             <div class="stat"><b>${Math.round(pc * 100)}%</b><span>completado</span></div>
             <div class="stat"><b>${ok}<small>/${plan.length}</small></b><span>tareas</span></div>
@@ -135,7 +135,7 @@
           <a href="https://aka.ms/mfasetup" target="_blank" rel="noopener">🔐 Verificación en dos pasos ↗</a>
           <a href="https://aka.ms/ssprsetup" target="_blank" rel="noopener">🔑 Recuperación de contraseña ↗</a>
           ${C.intranet ? `<a href="${esc(C.intranet)}" target="_blank" rel="noopener">🏠 Intranet ↗</a>` : ''}
-          ${C.campus ? `<a href="${esc(C.campus)}" target="_blank" rel="noopener">🎓 Campus Digital ↗</a>` : ''}
+          ${C.campus ? `<a href="${esc(C.campus)}" target="_blank" rel="noopener">🎓 Campus Tecnológico ↗</a>` : ''}
         </section>
       </div>`;
   }

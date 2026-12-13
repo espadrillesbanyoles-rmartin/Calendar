@@ -66,7 +66,7 @@
     const shapes = ['c-navy q-tl', 'c-sun circle', 'c-mint half-b', 'c-coral circle', 'c-sky sq', 'c-navy ring', 'c-lilac half-r', 'c-mint q-br', 'c-sun sq'];
     return `<section class="hero campus-hero">
         <div class="hero-text">
-          <span class="kicker">Formación interna · Campus Digital</span>
+          <span class="kicker">Formación interna · Campus Tecnológico</span>
           <img class="brand-logo" src="assets/castaner-logo.png" alt="Castañer">
           <h1>Aprende a trabajar mejor con la tecnología, <span>paso a paso</span>.</h1>
           <p>Un itinerario de Microsoft 365 Copilot adaptado a tu área y rol, con recursos de Microsoft Learn, formación en Business Central, y tips y prompts para ahorrar tiempo cada semana.</p>
@@ -157,7 +157,7 @@
     const related = D.POSTS.filter(x => x.id !== p.id && x.dept === p.dept)
       .concat(D.POSTS.filter(x => x.dept === 'config' && x.id !== p.id)).slice(0, 5);
     const prompts = p.body.filter(b => b[0] === 'prompt').map(b => b[1].t);
-    document.title = p.title + ' · Campus Digital';
+    document.title = p.title + ' · Campus Tecnológico';
     view.innerHTML = `
       <a class="back" href="#/${p.dept === 'config' ? '' : 'dept/' + p.dept}">← ${p.dept === 'config' ? 'Blog' : esc(d.name)}</a>
       <div class="article-layout">
@@ -285,7 +285,7 @@
     const [a, b] = h.split('/');
     document.querySelectorAll('.nav a').forEach(n => n.classList.toggle('on',
       (n.dataset.r === 'blog' && (a === '' || a === 'dept' || a === 'post')) || (n.dataset.r === 'aprende' && a === 'ruta') || n.dataset.r === a));
-    if (a !== 'post') document.title = 'Campus Digital · Formación interna';
+    if (a !== 'post') document.title = 'Campus Tecnológico · Formación interna';
     if (window.LEARN_UI && a !== 'aprende' && a !== 'ruta') window.LEARN_UI.clear();
     if (window.NEWS_UI && a !== 'novedades') window.NEWS_UI.clear();
     if (a === 'novedades') return window.NEWS_UI.render(view);

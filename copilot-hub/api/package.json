@@ -2,7 +2,7 @@
   "name": "copilot-hub-api",
   "version": "1.0.0",
   "private": true,
-  "description": "API de Campus Digital (Azure Static Web Apps managed functions): anal\u00edtica, progreso y evidencias",
+  "description": "API de Campus Tecnológico (Azure Static Web Apps managed functions): anal\u00edtica, progreso y evidencias",
   "main": "src/functions/*.js",
   "engines": {
     "node": ">=18"

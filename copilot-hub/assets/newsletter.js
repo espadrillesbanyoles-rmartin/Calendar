@@ -82,7 +82,7 @@
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:100%;background:#FFFFFF;border-radius:10px;overflow:hidden;">
   <tr><td style="background:#1E2A78;padding:22px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="${F}font-size:20px;font-weight:700;color:#FFFFFF;">Campus Digital <span style="color:#FFB81C">●</span></td>
+      <td style="${F}font-size:20px;font-weight:700;color:#FFFFFF;">Campus Tecnológico <span style="color:#FFB81C">●</span></td>
       <td align="right" style="${F}font-size:12px;color:#C9CDD6;">Newsletter nº ${e.n}<br>${fmtDate(e.date)}</td>
     </tr></table>
   </td></tr>

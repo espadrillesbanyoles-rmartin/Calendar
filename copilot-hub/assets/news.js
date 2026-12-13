@@ -1,5 +1,5 @@
 /* =========================================================================
-   Campus Digital · Novedades de Copilot y Microsoft 365
+   Campus Tecnológico · Novedades de Copilot y Microsoft 365
    -------------------------------------------------------------------------
    Revisión editorial mensual (ver MANTENIMIENTO.md). Cada novedad:
      status: 'ga' (disponible) | 'rollout' (en despliegue) | 'preview' (vista previa / Frontier) | 'change' (cambio de licencias o límites)

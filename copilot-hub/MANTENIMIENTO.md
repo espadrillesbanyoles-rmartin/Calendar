@@ -1,4 +1,4 @@
-# Mantenimiento editorial del Campus Digital
+# Mantenimiento editorial del Campus Tecnológico
 
 Objetivo: que el portal sea siempre una herramienta **fiable y al día** sobre Copilot y Microsoft 365. Responsables: **Digital/IT** (exactitud técnica) y **Formación-RRHH** (pedagogía, itinerario y medición).
 

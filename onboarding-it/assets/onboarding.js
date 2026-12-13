@@ -1,5 +1,5 @@
 /* =========================================================================
-   Onboarding IT · app independiente (antes dentro del Campus Digital)
+   Onboarding IT · app independiente (antes dentro del Campus Tecnológico)
    -------------------------------------------------------------------------
    CONFIG: enlaces internos que IT debe rellenar una sola vez.
    Cada tarea puede tener "audience": { roles: ['staff'|'director'], depts: [...], bc: true }.
@@ -18,7 +18,7 @@ window.COPILOT_ONBOARDING = (function () {
       rrhh: '', legal: '', finanzas: '', comercial: '', operaciones: '', marketing: '', digital: ''
     },
     erpName: 'Business Central',
-    campus: ''               // URL del Campus Digital (formación de Copilot y Business Central)
+    campus: ''               // URL del Campus Tecnológico (formación de Copilot y Business Central)
   };
 
   const ROLES = {
@@ -76,7 +76,7 @@ window.COPILOT_ONBOARDING = (function () {
       steps: ['Al crear un documento, revisa la etiqueta (General, Confidencial…).', 'Usa "Confidencial" para datos personales, económicos o contractuales.', 'No quites una etiqueta sin motivo: queda registrado.'] },
     { id: 'copilot', phase: 'semana1', minutes: 45, title: 'Primeros pasos con Copilot', campus: '#/ruta/fundamentos',
       why: 'Copilot te ahorrará tiempo en correo, reuniones y documentos desde la primera semana.',
-      steps: ['Completa la ruta "Fundamentos de Copilot" en el Campus Digital.'] },
+      steps: ['Completa la ruta "Fundamentos de Copilot" en el Campus Tecnológico.'] },
     { id: 'planner', phase: 'semana1', minutes: 15, audience: { roles: ['staff'] }, title: 'Organiza tus tareas con Planner y To Do',
       why: 'Las tareas asignadas en reuniones y en Teams se centralizan en un solo sitio.',
       steps: ['Abre "Planner" en Teams y revisa los planes de tu equipo.', 'Marca correos como tarea con la bandera: aparecerán en To Do.', 'Revisa tus tareas cada mañana.'] },
@@ -85,7 +85,7 @@ window.COPILOT_ONBOARDING = (function () {
       steps: ['Comprueba con IT que tienes el usuario y los permisos de tu puesto.', 'Configura tu Área de trabajo y tus listas favoritas.', 'Pide a tu responsable los procedimientos de tu área.', 'Pregunta qué funciones de Copilot están activas en el ERP.'], erp: true },
     { id: 'bc-esencial', phase: 'semana1', minutes: 230, audience: { bc: true }, title: 'Business Central esencial: muévete con soltura', campus: '#/ruta/bc-esencial',
       why: 'Saber buscar, filtrar y guardar vistas evita errores y te ahorra muchos clics cada día.',
-      steps: ['Haz la ruta "Business Central esencial" en el Campus Digital (incluye la ruta oficial de Microsoft Learn).', 'Guarda tus vistas y favoritos de las listas que más usas.', 'Apunta las dudas para la revisión con tu responsable.'] },
+      steps: ['Haz la ruta "Business Central esencial" en el Campus Tecnológico (incluye la ruta oficial de Microsoft Learn).', 'Guarda tus vistas y favoritos de las listas que más usas.', 'Apunta las dudas para la revisión con tu responsable.'] },
     { id: 'bc-permisos', phase: 'semana1', minutes: 10, audience: { bc: true }, title: 'Business Central: revisa tu perfil y permisos',
       why: 'Con el perfil correcto verás tu Área de trabajo y solo los datos y acciones de tu puesto.',
       steps: ['Comprueba en Mi configuración que tu Rol, empresa y región (España) son correctos.', 'Si te falta una página o acción, pídela a IT por el portal de soporte indicando para qué la necesitas.', 'Configura las notificaciones y, si trabajas en movilidad, instala la app de Business Central en el móvil.'] },
@@ -117,7 +117,7 @@ window.COPILOT_ONBOARDING = (function () {
     /* ---------------- PRIMER MES ---------------- */
     { id: 'nivel1', phase: 'mes1', minutes: 120, title: 'Completa el Nivel 1 del itinerario de Copilot', campus: '#/aprende',
       why: 'Con los fundamentos, los prompts y la seguridad cubiertos, empezarás a ahorrar tiempo de verdad.',
-      steps: ['Completa las tres rutas del Nivel 1 en el Campus Digital (sección Aprende).'] },
+      steps: ['Completa las tres rutas del Nivel 1 en el Campus Tecnológico (sección Aprende).'] },
     { id: 'bc-copilot', phase: 'mes1', minutes: 60, audience: { bc: true }, title: 'Usa Copilot en Business Central', campus: '#/ruta/bc-copilot',
       why: 'El chat, los resúmenes y el modo análisis con Copilot te dan respuestas del ERP en segundos.',
       steps: ['Completa la ruta "Copilot en Business Central".', 'Prueba al menos un prompt con datos reales de tu trabajo.', 'Si no ves Copilot, avisa a IT.'] },

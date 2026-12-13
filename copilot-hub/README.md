@@ -1,4 +1,4 @@
-# Campus Digital · Portal de formación interna (Copilot y Business Central)
+# Campus Tecnológico · Portal de formación interna (Copilot y Business Central)
 
 Sitio estático (HTML + JS, sin dependencias ni build) con API de Azure Functions, desplegado como **Azure Static Web App**.
 

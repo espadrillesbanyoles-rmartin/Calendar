@@ -186,7 +186,7 @@
       Object.values(u.feedback || {}).reduce((m, f) => Math.max(m, f.minutes || 0), 0), u.bcUser ? 'si' : 'no', u.bcUser ? Math.round(u.bcPct * 100) : ''].map(q).join(';')));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
-    a.download = 'campus-digital-progreso.csv'; a.click();
+    a.download = 'campus-tecnologico-progreso.csv'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
