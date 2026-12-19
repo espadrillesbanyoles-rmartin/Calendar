@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intranet · Castañer</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A24'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%23E9E1D3'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F2EA;          /* lino / yute claro */
+    --surface: #FFFDF9;
+    --surface-2: #EFE8DB;
+    --ink: #1F2A24;         /* verde noche */
+    --ink-soft: #5E655F;
+    --ink-faint: #8E918A;
+    --line: #E3DACB;
+    --accent: #B4532F;      /* terracota */
+    --accent-soft: #F3E2D7;
+    --ring: rgba(180, 83, 47, .35);
+    --shadow: 0 1px 2px rgba(31,42,36,.04), 0 8px 24px -12px rgba(31,42,36,.18);
+
+    --t-ms:  #2F5D8A; --t-ms-bg:  #E3ECF4;
+    --t-erp: #3E6B4E; --t-erp-bg: #E2EDE4;
+    --t-com: #A2482A; --t-com-bg: #F5E3DA;
+    --t-it:  #5A4E8C; --t-it-bg:  #E9E5F4;
+    --t-hr:  #8A6A1F; --t-hr-bg:  #F3EAD2;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151A17; --surface: #1C2320; --surface-2: #242C28;
+      --ink: #ECE6DA; --ink-soft: #A9AEA6; --ink-faint: #7A8079;
+      --line: #2E3732; --accent: #E08A62; --accent-soft: #3A2A22; --ring: rgba(224,138,98,.4);
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+      --t-ms:  #8DB4DA; --t-ms-bg:  #1F2C38;
+      --t-erp: #8FC39F; --t-erp-bg: #1E2D23;
+      --t-com: #E7A184; --t-com-bg: #35241D;
+      --t-it:  #B3A8E6; --t-it-bg:  #28243A;
+      --t-hr:  #DDBE70; --t-hr-bg:  #332B18;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .wordmark { font-family: var(--serif); font-size: 24px; letter-spacing: .01em; }
+  .brand small { font-size: 11px; text-transform: uppercase; letter-spacing: .18em; color: var(--ink-faint); }
+  .bar nav { display: flex; gap: 22px; font-size: 13px; color: var(--ink-soft); }
+  .bar nav a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero { padding: 56px 0 28px; }
+  .date { font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: var(--accent); font-weight: 600; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4.4vw, 46px); line-height: 1.1; margin: 10px 0 26px; letter-spacing: -.01em; }
+
+  .search {
+    position: relative; max-width: 620px;
+  }
+  .search svg { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); pointer-events: none; }
+  .search input {
+    width: 100%; height: 54px; padding: 0 64px 0 50px;
+    font: inherit; font-size: 16px; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .search input::placeholder { color: var(--ink-faint); }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+  .search kbd {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    font: 600 11px var(--sans); color: var(--ink-faint);
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 3px 7px; background: var(--bg);
+  }
+
+  /* Sections */
+  main { flex: 1; padding-bottom: 56px; }
+  section { margin-top: 40px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .16em; font-weight: 600; color: var(--ink-soft); margin: 0; }
+  .sec-head span { font-size: 12px; color: var(--ink-faint); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+
+  .card {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    padding: 16px 34px 16px 16px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: transparent; }
+  .card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+  .card.first-hit { border-color: var(--accent); }
+  .mono {
+    flex: none; width: 42px; height: 42px; border-radius: 11px;
+    display: grid; place-items: center;
+    font: 600 14px var(--sans); letter-spacing: .02em;
+    color: var(--tc); background: var(--tb);
+  }
+  .meta { min-width: 0; }
+  .name { display: block; font-weight: 600; font-size: 14.5px; }
+  .desc { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pin {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+    display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px;
+    color: var(--ink-faint); cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background .15s;
+  }
+  .card:hover .pin, .pin:focus-visible, .pin[aria-pressed="true"] { opacity: 1; }
+  .pin:hover { background: var(--surface-2); color: var(--ink); }
+  .pin[aria-pressed="true"] { color: var(--accent); }
+  .pin[aria-pressed="true"] svg { fill: currentColor; }
+  .ext { position: absolute; right: 14px; bottom: 14px; color: var(--ink-faint); opacity: 0; transition: opacity .15s; }
+  .card:hover .ext { opacity: 1; }
+
+  /* Favoritos: fila destacada */
+  #fav .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  #fav .card { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; background: var(--surface); }
+  #fav .desc { display: none; }
+  .fav-empty {
+    border: 1px dashed var(--line); border-radius: 14px; padding: 18px 20px;
+    font-size: 13px; color: var(--ink-faint);
+  }
+
+  .empty { display: none; padding: 48px 0; text-align: center; color: var(--ink-soft); }
+  .empty strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--ink); margin-bottom: 6px; }
+
+  /* Aviso / ayuda */
+  .help {
+    margin-top: 48px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    padding: 22px 24px; border-radius: 16px; background: var(--ink); color: var(--bg);
+  }
+  .help p { margin: 0; font-size: 14px; opacity: .85; }
+  .help h3 { margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 20px; }
+  .help a {
+    background: var(--accent); color: #fff; font-weight: 600; font-size: 13px;
+    padding: 11px 18px; border-radius: 10px; white-space: nowrap;
+  }
+  .help a:hover { filter: brightness(1.08); }
+
+  footer { border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-faint); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 22px; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 18px; }
+    .bar nav { display: none; }
+    .hero { padding-top: 36px; }
+    .search kbd { display: none; }
+    .pin { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <span class="wordmark">Castañer</span>
+      <small>Intranet</small>
+    </a>
+    <nav aria-label="Accesos rápidos">
+      <a href="#it">Soporte IT</a>
+      <a href="#hr">Personas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div class="date" id="date"></div>
+      <h1 id="greet">Bienvenido</h1>
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="Buscar una aplicación…" aria-label="Buscar una aplicación">
+        <kbd>/</kbd>
+      </label>
+    </div>
+
+    <section id="fav" aria-labelledby="fav-h">
+      <div class="sec-head"><h2 id="fav-h">Tus favoritos</h2></div>
+      <div class="grid" id="fav-grid"></div>
+    </section>
+
+    <div id="sections"></div>
+
+    <div class="empty" id="empty">
+      <strong>Sin resultados</strong>
+      Prueba con otro nombre o abre una incidencia si falta alguna aplicación.
+    </div>
+
+    <div class="help">
+      <div>
+        <h3>¿Necesitas ayuda?</h3>
+        <p>Accesos, contraseñas o incidencias: el equipo de IT te ayuda.</p>
+      </div>
+      <a id="help-link" href="#">Abrir una incidencia</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> Castañer · Uso interno</span>
+    <span>Pulsa <b>/</b> para buscar · <b>Enter</b> abre el primer resultado</span>
+  </div>
+</footer>
+
+<script>
+/* ====================================================================
+   CONFIGURACIÓN — edita aquí las aplicaciones.
+   Las URL marcadas con TODO dependen de vuestro tenant: revisadlas.
+   ==================================================================== */
+const HELP_URL = "#"; // TODO: URL del portal de Jira Service Management
+
+const CATEGORIES = [
+  { id: "ms",  title: "Comunicación y productividad", tone: "ms" },
+  { id: "erp", title: "Gestión y datos",              tone: "erp" },
+  { id: "com", title: "E-commerce y marketing",       tone: "com" },
+  { id: "it",  title: "IT y proyectos",               tone: "it" },
+  { id: "hr",  title: "Personas",                     tone: "hr" },
+];
+
+const APPS = [
+  // Comunicación y productividad
+  { cat: "ms",  name: "Outlook",         desc: "Correo y calendario",         url: "https://outlook.office.com/mail/", tags: "mail email correo calendario" },
+  { cat: "ms",  name: "Teams",           desc: "Chat, reuniones y llamadas",  url: "https://teams.microsoft.com/",     tags: "chat videollamada reunion" },
+  { cat: "ms",  name: "SharePoint",      desc: "Sitios y documentación",      url: "https://castaner.sharepoint.com/", tags: "documentos sitios" }, // TODO: confirmar tenant
+  { cat: "ms",  name: "OneDrive",        desc: "Tus archivos personales",     url: "https://onedrive.live.com/login/", tags: "archivos ficheros" },
+  { cat: "ms",  name: "Microsoft 365", short: "365",   desc: "Word, Excel, PowerPoint…",    url: "https://www.office.com/",          tags: "office word excel powerpoint" },
+
+  // Gestión y datos
+  { cat: "erp", name: "Business Central", short: "BC", desc: "ERP · pedidos, stock, finanzas", url: "https://businesscentral.dynamics.com/", tags: "bc365 erp dynamics navision pedidos" },
+  { cat: "erp", name: "Power BI",        short: "BI",        desc: "Informes y cuadros de mando", url: "https://app.powerbi.com/",         tags: "informes dashboards kpi" },
+
+  // E-commerce y marketing
+  { cat: "com", name: "Shopify",         desc: "Tienda online · administración", url: "https://admin.shopify.com/",   tags: "ecommerce tienda web omni" },
+  { cat: "com", name: "Klaviyo",         desc: "Email marketing y CRM",       url: "https://www.klaviyo.com/login",    tags: "newsletter crm campañas" },
+
+  // IT y proyectos
+  { cat: "it",  name: "Jira",            desc: "Incidencias y proyectos",     url: "https://castaner.atlassian.net/jira/", tags: "tickets sit omni bc incidencias" }, // TODO: confirmar sitio Atlassian
+  { cat: "it",  name: "Confluence",      desc: "Base de conocimiento",        url: "https://castaner.atlassian.net/wiki/", tags: "wiki documentacion manuales" },  // TODO
+  { cat: "it",  name: "Calendario IT",   desc: "Planificación de proyectos IT", url: "#",                              tags: "gantt planificacion roadmap" },   // TODO: URL donde se publique
+
+  // Personas
+  { cat: "hr",  name: "Portal del empleado", desc: "Nóminas, vacaciones y permisos", url: "#",                         tags: "rrhh nominas vacaciones" },       // TODO
+  { cat: "hr",  name: "Directorio",      desc: "Contactos y extensiones",     url: "https://outlook.office.com/people/", tags: "telefonos extensiones contactos personas" },
+];
+
+/* ==================================================================== */
+
+const FAV_KEY = "castaner-intranet-favs";
+const DEFAULT_FAVS = ["Outlook", "Teams", "Business Central", "Jira"];
+let favs = JSON.parse(localStorage.getItem(FAV_KEY) || "null") || DEFAULT_FAVS;
+const saveFavs = () => localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+
+const initials = a => a.short || a.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const toneOf = a => CATEGORIES.find(c => c.id === a.cat).tone;
+
+function card(a) {
+  const el = document.createElement("a");
+  el.className = "card";
+  el.href = a.url;
+  if (/^https?:/.test(a.url)) { el.target = "_blank"; el.rel = "noopener"; }
+  const t = toneOf(a);
+  el.style.setProperty("--tc", `var(--t-${t})`);
+  el.style.setProperty("--tb", `var(--t-${t}-bg)`);
+  const pinned = favs.includes(a.name);
+  el.innerHTML = `
+    <span class="mono" aria-hidden="true">${initials(a)}</span>
+    <span class="meta"><span class="name"></span><span class="desc"></span></span>
+    <button class="pin" type="button" aria-pressed="${pinned}" title="${pinned ? "Quitar de favoritos" : "Añadir a favoritos"}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/></svg>
+    </button>`;
+  el.querySelector(".name").textContent = a.name;
+  el.querySelector(".desc").textContent = a.desc;
+  el.querySelector(".pin").addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    favs = favs.includes(a.name) ? favs.filter(n => n !== a.name) : [...favs, a.name];
+    saveFavs(); render();
+  });
+  return el;
+}
+
+function render() {
+  const q = norm(document.getElementById("q").value.trim());
+  const match = a => !q || norm(`${a.name} ${a.desc} ${a.tags || ""}`).includes(q);
+  const hits = APPS.filter(match);
+
+  // Favoritos (ocultos durante una búsqueda)
+  const fav = document.getElementById("fav");
+  const favGrid = document.getElementById("fav-grid");
+  favGrid.replaceChildren();
+  fav.hidden = !!q;
+  const favApps = favs.map(n => APPS.find(a => a.name === n)).filter(Boolean);
+  if (favApps.length) favApps.forEach(a => favGrid.appendChild(card(a)));
+  else favGrid.innerHTML = `<div class="fav-empty">Marca con ★ las aplicaciones que más uses para tenerlas aquí.</div>`;
+
+  // Categorías
+  const host = document.getElementById("sections");
+  host.replaceChildren();
+  CATEGORIES.forEach(c => {
+    const list = hits.filter(a => a.cat === c.id);
+    if (!list.length) return;
+    const s = document.createElement("section");
+    s.id = c.id;
+    s.innerHTML = `<div class="sec-head"><h2></h2><span>${list.length}</span></div><div class="grid"></div>`;
+    s.querySelector("h2").textContent = c.title;
+    const g = s.querySelector(".grid");
+    list.forEach(a => g.appendChild(card(a)));
+    host.appendChild(s);
+  });
+
+  document.getElementById("empty").style.display = hits.length ? "none" : "block";
+  const first = q && host.querySelector(".card");
+  if (first) first.classList.add("first-hit");
+}
+
+// Saludo y fecha
+(function () {
+  const now = new Date(), h = now.getHours();
+  document.getElementById("greet").textContent =
+    h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches";
+  const d = now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("date").textContent = d;
+  document.getElementById("yr").textContent = now.getFullYear();
+  document.getElementById("help-link").href = HELP_URL;
+})();
+
+// Búsqueda y atajos
+const q = document.getElementById("q");
+q.addEventListener("input", render);
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter") { const f = document.querySelector("#sections .card"); if (f) f.click(); }
+  if (e.key === "Escape") { q.value = ""; render(); q.blur(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+});
+
+render();
+</script>
+</body>
+</html>
