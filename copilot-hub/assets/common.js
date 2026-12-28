@@ -72,7 +72,7 @@
   /* Enlaces a otras apps internas. El Onboarding IT es ahora una app aparte:
      pon aquí su URL y aparecerá en el menú y en el inicio (vacío = oculto). */
   const LINKS = {
-    onboarding: ''   // p. ej. 'https://onboarding.empresa.com'
+    onboarding: 'https://onboarding.castaner.com'
   };
   function applyLinks() {
     document.querySelectorAll('[data-ext]').forEach(a => {

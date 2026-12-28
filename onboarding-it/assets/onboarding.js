@@ -18,7 +18,7 @@ window.COPILOT_ONBOARDING = (function () {
       rrhh: '', legal: '', finanzas: '', comercial: '', operaciones: '', marketing: '', digital: ''
     },
     erpName: 'Business Central',
-    campus: ''               // URL del Campus Tecnológico (formación de Copilot y Business Central)
+    campus: 'https://campus.castaner.com'             // URL del Campus Tecnológico (formación de Copilot y Business Central)
   };
 
   const ROLES = {

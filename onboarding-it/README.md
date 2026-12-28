@@ -9,6 +9,7 @@ App independiente de incorporación tecnológica (separada del Campus Tecnológi
 ## Configuración
 
 Edita `assets/onboarding.js`:
+- `staticwebapp.config.json` exige iniciar sesión con Microsoft; se despliega con `.github/workflows/azure-static-web-apps-onboarding-it.yml` (secreto `AZURE_STATIC_WEB_APPS_API_TOKEN_ONBOARDING`).
 - `CONFIG`: portal, correo y teléfono de soporte, intranet, sitio de SharePoint de cada área, nombre del ERP y URL del Campus Tecnológico (`campus`).
 - `TASKS`: tareas. `audience: { roles, depts, bc: true }` limita una tarea a un rol, un área o a quienes usan Business Central. `campus: '#/ruta/x'` enlaza a una ruta del Campus.
 
